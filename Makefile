@@ -1,4 +1,4 @@
-.PHONY: sync lint typecheck run clean help
+.PHONY: sync install uninstall lint typecheck run clean help
 
 UV ?= uv
 SCHEMA ?= data/corriganoil-idp-form.json
@@ -9,6 +9,12 @@ help: ## Show targets
 
 sync: ## Install deps into .venv via UV
 	$(UV) sync --all-groups
+
+install: ## Install ocr-pony on PATH via uv tool
+	$(UV) tool install --force --from . ocr-pony
+
+uninstall: ## Remove ocr-pony uv tool install
+	$(UV) tool uninstall ocr-pony
 
 lint: ## Ruff check + format check
 	$(UV) run ruff check src
