@@ -1,6 +1,6 @@
 """Local-only Logfire observability (V11).
 
-Cloud send is always off. Spans/logs export to ``OCR_PONY_LOG_DIR``
+Cloud send is always off. Spans/logs export to the configured log dir
 (default ``.logs``). Console/progress output is stdout only when verbose.
 """
 
@@ -20,9 +20,7 @@ from opentelemetry.sdk.trace.export import (
     SpanExportResult,
 )
 
-DEFAULT_LOG_DIR: str = ".logs"
-ENV_LOG_DIR: str = "OCR_PONY_LOG_DIR"
-ENV_SEND_TO_LOGFIRE: str = "LOGFIRE_SEND_TO_LOGFIRE"
+from ocr_pony.config import ENV_SEND_TO_LOGFIRE, resolve_log_dir
 
 _configured: bool = False
 _instrumented: bool = False
@@ -50,20 +48,12 @@ class JsonlSpanExporter(SpanExporter):
         return True
 
 
-def resolve_log_dir() -> Path:
-    """Return the local log/span directory from env or default."""
-    raw = os.environ.get(ENV_LOG_DIR)
-    if raw is None or raw.strip() == "":
-        return Path(DEFAULT_LOG_DIR)
-    return Path(raw)
-
-
 def configure_observability(*, verbose: bool = False) -> Path:
     """Configure Logfire for local-only export.
 
-    Forces ``LOGFIRE_SEND_TO_LOGFIRE=false``, creates the log dir, writes
-    spans to ``<log_dir>/spans.jsonl``, and enables console output on
-    stdout only when *verbose* is True (default quiet → pure JSON stdout).
+    Forces no cloud send, creates the log dir, writes spans to
+    ``<log_dir>/spans.jsonl``, and enables console output on stdout only
+    when *verbose* is True (default quiet → pure JSON stdout).
 
     Returns:
         Resolved log directory path.

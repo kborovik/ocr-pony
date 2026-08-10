@@ -10,8 +10,9 @@ import pytest
 from pydantic_ai.models.test import TestModel
 
 from ocr_pony.cli import run
+from ocr_pony.config import ENV_XAI_API_KEY, require_api_key
 from ocr_pony.errors import ConfigError, ExtractError
-from ocr_pony.extract import extract, require_api_key
+from ocr_pony.extract import extract
 from ocr_pony.schema import validate_instance
 
 _MIN_SCHEMA: dict[str, Any] = {
@@ -29,12 +30,12 @@ _VALID_OUTPUT: dict[str, Any] = {"name": "propane", "qty": 2}
 
 @pytest.fixture
 def api_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("XAI_API_KEY", "test-key-not-real")
+    monkeypatch.setenv(ENV_XAI_API_KEY, "test-key-not-real")
 
 
 def test_require_api_key_missing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("XAI_API_KEY", raising=False)
-    with pytest.raises(ConfigError, match="XAI_API_KEY"):
+    monkeypatch.delenv(ENV_XAI_API_KEY, raising=False)
+    with pytest.raises(ConfigError, match=ENV_XAI_API_KEY):
         require_api_key()
 
 

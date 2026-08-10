@@ -11,12 +11,15 @@ import logfire
 import pytest
 
 from ocr_pony.cli import run
-from ocr_pony.obs import (
+from ocr_pony.config import (
     DEFAULT_LOG_DIR,
     ENV_LOG_DIR,
+    ENV_LOGFIRE_TOKEN,
     ENV_SEND_TO_LOGFIRE,
-    configure_observability,
     resolve_log_dir,
+)
+from ocr_pony.obs import (
+    configure_observability,
     shutdown_observability,
 )
 
@@ -39,7 +42,7 @@ def isolated_log_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     log_dir = tmp_path / "logs"
     monkeypatch.setenv(ENV_LOG_DIR, str(log_dir))
     # Ensure no real cloud token can influence send decisions.
-    monkeypatch.delenv("LOGFIRE_TOKEN", raising=False)
+    monkeypatch.delenv(ENV_LOGFIRE_TOKEN, raising=False)
     return log_dir
 
 
@@ -72,7 +75,7 @@ def test_configure_forces_no_cloud_and_creates_dir(isolated_log_dir: Path) -> No
 def test_configure_does_not_require_token(
     isolated_log_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("LOGFIRE_TOKEN", raising=False)
+    monkeypatch.delenv(ENV_LOGFIRE_TOKEN, raising=False)
     configure_observability(verbose=False)
     with logfire.span("no.token.ok"):
         pass

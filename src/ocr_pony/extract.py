@@ -2,17 +2,15 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import logfire
 from pydantic_ai import Agent, BinaryContent, ModelRetry, StructuredDict
 from pydantic_ai.exceptions import UnexpectedModelBehavior, UserError
 
+from ocr_pony.config import DEFAULT_MODEL, ENV_XAI_API_KEY, require_api_key
 from ocr_pony.errors import ConfigError, ExtractError
 from ocr_pony.schema import JsonObject, validate_instance
-
-DEFAULT_MODEL: str = "xai:grok-4.5"
 
 _INSTRUCTIONS: str = (
     "You are an OCR extraction engine. "
@@ -21,14 +19,6 @@ _INSTRUCTIONS: str = (
     "Do not invent values that are not supported by the document. "
     "Return only structured data matching the schema."
 )
-
-
-def require_api_key() -> str:
-    """Return XAI_API_KEY or raise ConfigError."""
-    key = os.environ.get("XAI_API_KEY")
-    if key is None or key.strip() == "":
-        raise ConfigError("XAI_API_KEY is not set; export it to call xAI Grok")
-    return key
 
 
 def extract(
@@ -81,7 +71,7 @@ def extract(
             )
         except UserError as exc:
             msg = str(exc)
-            if "XAI_API_KEY" in msg:
+            if ENV_XAI_API_KEY in msg:
                 raise ConfigError(msg) from exc
             raise ExtractError(msg) from exc
         except UnexpectedModelBehavior as exc:

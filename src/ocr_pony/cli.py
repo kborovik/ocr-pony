@@ -10,6 +10,13 @@ import click
 import logfire
 
 from ocr_pony import __version__
+from ocr_pony.config import (
+    DEFAULT_LOG_DIR,
+    ENV_LOG_DIR,
+    ENV_LOGFIRE_TOKEN,
+    ENV_SEND_TO_LOGFIRE,
+    ENV_XAI_API_KEY,
+)
 from ocr_pony.document import load_document
 from ocr_pony.errors import OcrPonyError
 from ocr_pony.extract import extract
@@ -20,7 +27,7 @@ from ocr_pony.obs import (
 )
 from ocr_pony.schema import load_schema
 
-_HELP_EPILOG = """\
+_HELP_EPILOG = f"""\
 \b
 Examples:
   ocr-pony --schema schema.json --file form.pdf
@@ -29,14 +36,14 @@ Examples:
 
 \b
 Environment:
-  XAI_API_KEY          Required for live model calls (xAI Grok).
-  OCR_PONY_LOG_DIR     Local Logfire spans/logs directory (default: .logs).
-  LOGFIRE_SEND_TO_LOGFIRE  Forced false; Logfire cloud is never used.
-  LOGFIRE_TOKEN        Not required (local-only observability).
+  {ENV_XAI_API_KEY}          Required for live model calls (xAI Grok).
+  {ENV_LOG_DIR}     Local Logfire spans/logs directory (default: {DEFAULT_LOG_DIR}).
+  {ENV_SEND_TO_LOGFIRE}  Forced false; Logfire cloud is never used.
+  {ENV_LOGFIRE_TOKEN}        Not required (local-only observability).
 
 \b
 Observability:
-  Spans and logs export to OCR_PONY_LOG_DIR only (no Logfire cloud).
+  Spans and logs export to {ENV_LOG_DIR} only (no Logfire cloud).
   Default success: schema-valid JSON on stdout only (quiet).
   --verbose: progress log lines on stdout during execution, then trailing schema-valid JSON.
 
@@ -45,7 +52,7 @@ Exit codes:
   0  Success; schema-valid JSON on stdout (progress lines only with --verbose)
   2  Invalid or unreadable JSON Schema (--schema)
   3  Missing or unreadable document (--file)
-  4  Missing config (e.g. XAI_API_KEY)
+  4  Missing config (e.g. {ENV_XAI_API_KEY})
   5  Extraction or model failure
   1  Other error
 """

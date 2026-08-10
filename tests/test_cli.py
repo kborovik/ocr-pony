@@ -11,8 +11,8 @@ import pytest
 from click.testing import CliRunner
 
 from ocr_pony.cli import main, run
+from ocr_pony.config import ENV_LOG_DIR, ENV_SEND_TO_LOGFIRE, ENV_XAI_API_KEY
 from ocr_pony.errors import DocumentError, SchemaError
-from ocr_pony.obs import ENV_LOG_DIR
 
 _MIN_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -68,19 +68,19 @@ def test_help_is_agent_oriented(runner: CliRunner) -> None:
     assert "--schema" in out
     assert "--file" in out
     assert "ocr-pony --schema" in out
-    assert "XAI_API_KEY" in out
+    assert ENV_XAI_API_KEY in out
     assert "Exit codes" in out
     assert "0" in out and "2" in out and "3" in out
 
 
 def test_help_documents_logfire_local_and_verbose(runner: CliRunner) -> None:
-    """V11/V4: --help epilog covers OCR_PONY_LOG_DIR, no-cloud, verbose progress."""
+    """V11/V4: --help epilog covers log dir env, no-cloud, verbose progress."""
     result = runner.invoke(main, ["--help"])
     assert result.exit_code == 0
     out = result.output
-    assert "OCR_PONY_LOG_DIR" in out
+    assert ENV_LOG_DIR in out
     assert ".logs" in out
-    assert "cloud" in out.lower() or "LOGFIRE_SEND_TO_LOGFIRE" in out
+    assert "cloud" in out.lower() or ENV_SEND_TO_LOGFIRE in out
     assert "verbose" in out.lower()
     assert "progress" in out.lower() or "stdout" in out.lower()
 
