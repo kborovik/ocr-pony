@@ -1,4 +1,4 @@
-# ocr-pony
+# OCR Pony
 
 Schema-bound OCR CLI: give it a **JSON Schema** and a **PDF or image**, get **schema-valid JSON** on stdout via multimodal [xAI Grok](https://x.ai/) (through [PydanticAI](https://ai.pydantic.dev/)).
 
