@@ -1,0 +1,16 @@
+[project]
+name = "ocr-pony"
+version = "0.1.0"
+description = "Schema-bound OCR CLI via PydanticAI + xAI Grok"
+authors = [
+    { name = "Konstantin Borovik", email = "github@lab5.ca" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+ocr-pony = "ocr_pony.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"

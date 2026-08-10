@@ -35,7 +35,7 @@ V9: file-precheck — second arg is readable document path (PDF/image); missing 
 ## §T TASKS
 
 id|status|task|cites
-T1|.|init git + UV project Python 3.14 + pyproject + console entry `ocr-pony`|V6
+T1|x|init git + UV project Python 3.14 + pyproject + console entry `ocr-pony`|V6
 T2|.|Makefile: sync, lint, typecheck, run, clean — inline only, no scripts/|V5,V6
 T3|.|CLI skeleton: two positional args schema + file, --help|V4,I.cmd
 T4|.|load + validate JSON Schema; bail on invalid before model|V8
