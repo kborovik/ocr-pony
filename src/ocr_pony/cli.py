@@ -80,10 +80,16 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
             schema_path=str(schema_path),
             file_path=str(file_path),
         ):
+            # V7: detailed progress always on stdout (not gated by --verbose).
             logfire.info("loading schema {path}", path=str(schema_path))
             schema = load_schema(schema_path)
             logfire.info("loading document {path}", path=str(file_path))
             data, media_type = load_document(file_path)
+            logfire.info(
+                "document load media_type={media_type} bytes={nbytes}",
+                media_type=media_type,
+                nbytes=len(data),
+            )
             logfire.info(
                 "extract start media_type={media_type} bytes={nbytes}",
                 media_type=media_type,
@@ -91,6 +97,7 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
             )
             result = extract(schema, data, media_type)
             logfire.info("extract end fields={nfields}", nfields=len(result))
+            logfire.info("validate ok fields={nfields}", nfields=len(result))
             # V7: write schema-valid JSON sibling of --file (overwrite OK).
             # Sibling write only after successful extract — failures leave no new file.
             out_path = sibling_json_path(file_path)
@@ -105,7 +112,7 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     finally:
         shutdown_observability()
 
-    # V7: trailing schema-valid JSON on stdout (after any progress lines).
+    # V7: trailing schema-valid JSON on stdout (after progress lines).
     json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0

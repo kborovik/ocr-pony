@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,13 @@ from ocr_pony.config import ENV_XAI_API_KEY, require_api_key
 from ocr_pony.errors import ConfigError, ExtractError
 from ocr_pony.extract import extract
 from ocr_pony.schema import validate_instance
+
+
+def _trailing_json(stdout: str) -> dict[str, Any]:
+    match = re.search(r"(?m)^\{[\s\S]*\}\s*$", stdout)
+    if match is None:
+        return json.loads(stdout)
+    return json.loads(match.group(0))
 
 _MIN_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -79,15 +87,17 @@ def test_cli_json_stdout_with_mocked_extract(
     assert code == 0
     captured = capsys.readouterr()
     assert captured.err == ""
-    payload = json.loads(captured.out)
+    payload = _trailing_json(captured.out)
     assert payload == _VALID_OUTPUT
+    assert "loading schema" in captured.out.lower()
 
 
-def test_cli_stdout_is_only_json(
+def test_cli_stdout_trailing_json_after_progress(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """V7: default stdout has progress lines then trailing schema-valid JSON."""
     schema_path = tmp_path / "schema.json"
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
     file_path = tmp_path / "doc.png"
@@ -99,6 +109,7 @@ def test_cli_stdout_is_only_json(
     )
     assert run(schema_path, file_path) == 0
     out = capsys.readouterr().out
-    # entire stdout must parse as JSON (V7)
-    parsed = json.loads(out)
+    parsed = _trailing_json(out)
     assert isinstance(parsed, dict)
+    assert parsed == _VALID_OUTPUT
+    assert "loading" in out.lower()

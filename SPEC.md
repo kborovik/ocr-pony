@@ -75,7 +75,7 @@ T28|x|tests: config defaults/env override; consumers use config; `.env.example` 
 T29|x|default success: write schema-valid JSON sibling of `--file` (`<stem>.json`); keep trailing stdout JSON|V7,I.cmd
 T30|x|tests: success writes sibling JSON matching trailing stdout JSON; failure leaves no new sibling; progress always present|V7,V10
 T31|x|`--help`/epilog: document default sibling write path + always detailed progress|V4,V7,I.cmd
-T32|.|always emit detailed progress on stdout (schema, doc bytes/media, extract/model, validate, sibling write); trailing JSON|V7,V4,V11
+T32|x|always emit detailed progress on stdout (schema, doc bytes/media, extract/model, validate, sibling write); trailing JSON|V7,V4,V11
 T33|.|tests: default stdout has detailed progress + trailing schema-valid JSON; retire pure-JSON-only default asserts|V7,V10,V4
 T34|.|obs/cli: progress console always on (not gated by `--verbose`); `--verbose` ? extra debug only|V11,V7,V4
 

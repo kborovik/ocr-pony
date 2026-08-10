@@ -165,12 +165,12 @@ def test_document_error_exit_code() -> None:
     assert err.exit_code == 3
 
 
-def test_default_stdout_is_pure_json_only(
+def test_default_stdout_has_progress_and_trailing_json(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """V7: without --verbose, entire stdout is schema-valid JSON (no progress)."""
+    """V7: default (no --verbose) emits detailed progress + trailing schema-valid JSON."""
     monkeypatch.setenv(ENV_LOG_DIR, str(tmp_path / "logs"))
     schema_path = tmp_path / "schema.json"
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
@@ -180,13 +180,18 @@ def test_default_stdout_is_pure_json_only(
     monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
     assert run(schema_path, file_path, verbose=False) == 0
     out = capsys.readouterr().out
-    # entire stdout must parse as JSON — no leading progress lines
-    payload = json.loads(out)
+    lower = out.lower()
+    assert "loading schema" in lower
+    assert "loading document" in lower
+    assert "extract start" in lower
+    assert "extract end" in lower
+    assert "validate" in lower
+    assert "sibling" in lower or "wrote" in lower
+    payload = _trailing_json(out)
     assert payload == _VALID_OUTPUT
-    assert "loading schema" not in out
-    assert "loading document" not in out
-    assert "extract start" not in out
-    assert "extract end" not in out
+    json_start = out.rfind("{")
+    assert json_start > 0
+    assert "loading" in out[:json_start].lower()
 
 
 def test_verbose_stdout_has_progress_and_trailing_json(

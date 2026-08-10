@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,13 @@ from ocr_pony.obs import (
     configure_observability,
     shutdown_observability,
 )
+
+
+def _trailing_json(stdout: str) -> dict[str, Any]:
+    match = re.search(r"(?m)^\{[\s\S]*\}\s*$", stdout)
+    if match is None:
+        return json.loads(stdout)
+    return json.loads(match.group(0))
 
 _MIN_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -83,12 +91,13 @@ def test_configure_does_not_require_token(
     assert (isolated_log_dir / "spans.jsonl").is_file()
 
 
-def test_cli_default_stdout_pure_json_no_progress(
+def test_cli_default_stdout_progress_always_on(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     isolated_log_dir: Path,
 ) -> None:
+    """V7 / V11: default run emits progress on stdout + trailing schema-valid JSON."""
     schema_path = tmp_path / "schema.json"
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
     file_path = tmp_path / "doc.pdf"
@@ -100,12 +109,11 @@ def test_cli_default_stdout_pure_json_no_progress(
     )
     assert run(schema_path, file_path, verbose=False) == 0
     captured = capsys.readouterr()
-    # V7 / V11: default quiet → entire stdout is JSON only
-    payload = json.loads(captured.out)
+    payload = _trailing_json(captured.out)
     assert payload == _VALID_OUTPUT
-    # no progress prose on stdout
-    assert "loading" not in captured.out.lower()
-    assert "extract" not in captured.out.lower() or captured.out.strip().startswith("{")
+    lower = captured.out.lower()
+    assert "loading" in lower
+    assert "extract" in lower
 
 
 def test_cli_verbose_allows_progress_on_stdout(

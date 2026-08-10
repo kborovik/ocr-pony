@@ -1,7 +1,8 @@
 """Local-only Logfire observability (V11).
 
 Cloud send is always off. Spans/logs export to the configured log dir
-(default ``.logs``). Console/progress output is stdout only when verbose.
+(default ``.logs``). Console/progress always prints on stdout; *verbose*
+adds extra debug detail only.
 """
 
 from __future__ import annotations
@@ -52,8 +53,8 @@ def configure_observability(*, verbose: bool = False) -> Path:
     """Configure Logfire for local-only export.
 
     Forces no cloud send, creates the log dir, writes spans to
-    ``<log_dir>/spans.jsonl``, and enables console output on stdout only
-    when *verbose* is True (default quiet → pure JSON stdout).
+    ``<log_dir>/spans.jsonl``. Console/progress always goes to stdout
+    (V7, V11). *verbose* enables extra debug detail on the console only.
 
     Returns:
         Resolved log directory path.
@@ -67,19 +68,16 @@ def configure_observability(*, verbose: bool = False) -> Path:
     log_dir.mkdir(parents=True, exist_ok=True)
     _log_dir = log_dir
 
-    console: ConsoleOptions | bool
-    if verbose:
-        console = ConsoleOptions(
-            colors="auto",
-            span_style="simple",
-            include_timestamps=False,
-            include_tags=False,
-            verbose=False,
-            show_project_link=False,
-            output=sys.stdout,
-        )
-    else:
-        console = False
+    # V7 / V11 / V4: progress console always on; --verbose = extra debug only.
+    console = ConsoleOptions(
+        colors="auto",
+        span_style="simple",
+        include_timestamps=False,
+        include_tags=False,
+        verbose=verbose,
+        show_project_link=False,
+        output=sys.stdout,
+    )
 
     spans_path = log_dir / "spans.jsonl"
     processor = SimpleSpanProcessor(JsonlSpanExporter(spans_path))
@@ -97,7 +95,6 @@ def configure_observability(*, verbose: bool = False) -> Path:
     )
     _configured = True
     return log_dir
-
 
 def instrument_observability() -> None:
     """Instrument PydanticAI agents once (V11, V3)."""
