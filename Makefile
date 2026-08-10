@@ -1,0 +1,25 @@
+.PHONY: sync lint typecheck run clean help
+
+UV ?= uv
+SCHEMA ?= data/corriganoil-idp-form.json
+FILE ?= data/corriganoil-idp-form.pdf
+
+help: ## Show targets
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
+
+sync: ## Install deps into .venv via UV
+	$(UV) sync --all-groups
+
+lint: ## Ruff check + format check
+	$(UV) run ruff check src
+	$(UV) run ruff format --check src
+
+typecheck: ## Pyright strict
+	$(UV) run pyright src
+
+run: ## OCR extract: SCHEMA + FILE → JSON stdout
+	$(UV) run ocr-pony $(SCHEMA) $(FILE)
+
+clean: ## Drop caches and build artifacts (keep .venv)
+	rm -rf dist build .ruff_cache .mypy_cache .pytest_cache
+	find src -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

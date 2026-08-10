@@ -36,7 +36,7 @@ V9: file-precheck — second arg is readable document path (PDF/image); missing 
 
 id|status|task|cites
 T1|x|init git + UV project Python 3.14 + pyproject + console entry `ocr-pony`|V6
-T2|.|Makefile: sync, lint, typecheck, run, clean — inline only, no scripts/|V5,V6
+T2|x|Makefile: sync, lint, typecheck, run, clean — inline only, no scripts/|V5,V6
 T3|.|CLI skeleton: two positional args schema + file, --help|V4,I.cmd
 T4|.|load + validate JSON Schema; bail on invalid before model|V8
 T5|.|PydanticAI Agent + Grok 4.5 multimodal; dynamic structured output from schema|V1,V3
