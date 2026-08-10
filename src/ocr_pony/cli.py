@@ -12,6 +12,7 @@ from ocr_pony import __version__
 from ocr_pony.document import load_document
 from ocr_pony.errors import OcrPonyError
 from ocr_pony.extract import extract
+from ocr_pony.obs import configure_observability, shutdown_observability
 from ocr_pony.schema import load_schema
 
 _HELP_EPILOG = """\
@@ -37,18 +38,16 @@ Exit codes:
 
 def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     """Execute extraction; write JSON to stdout. Return process exit code."""
+    configure_observability(verbose=verbose)
     try:
         schema = load_schema(schema_path)
         data, media_type = load_document(file_path)
-        if verbose:
-            print(
-                f"schema={schema_path} file={file_path} media_type={media_type} bytes={len(data)}",
-                file=sys.stderr,
-            )
         result = extract(schema, data, media_type)
     except OcrPonyError as exc:
         print(exc.message, file=sys.stderr)
         return exc.exit_code
+    finally:
+        shutdown_observability()
 
     json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
@@ -81,7 +80,7 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     "--verbose",
     is_flag=True,
     default=False,
-    help="Print diagnostics to stderr.",
+    help="Print progress log lines to stdout during execution (trailing JSON still schema-valid).",
 )
 @click.pass_context
 def main(
