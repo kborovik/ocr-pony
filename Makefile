@@ -1,4 +1,4 @@
-.PHONY: sync install uninstall lint typecheck test run clean help
+.PHONY: sync install uninstall format lint typecheck test run clean help
 
 UV ?= uv
 SCHEMA ?= data/corriganoil-idp-form.json
@@ -15,6 +15,9 @@ install: ## Install ocr-pony on PATH via uv tool (editable)
 
 uninstall: ## Remove ocr-pony uv tool install
 	$(UV) tool uninstall ocr-pony
+
+format: ## Ruff format src + tests
+	$(UV) run ruff format src tests
 
 lint: ## Ruff check + format check
 	$(UV) run ruff check src tests

@@ -49,9 +49,7 @@ def test_run_invalid_schema_before_model(
     assert "JSON" in err or "schema" in err.lower()
 
 
-def test_run_missing_file_before_model(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_run_missing_file_before_model(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     schema = tmp_path / "ok.json"
     schema.write_text(
         json.dumps({"type": "object", "properties": {"x": {"type": "string"}}}),
@@ -64,9 +62,7 @@ def test_run_missing_file_before_model(
     assert "not found" in err.lower() or "document" in err.lower()
 
 
-def test_main_missing_file_exit(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_missing_file_exit(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     schema = tmp_path / "ok.json"
     schema.write_text(json.dumps({"type": "object"}), encoding="utf-8")
     with pytest.raises(SystemExit) as exc_info:
