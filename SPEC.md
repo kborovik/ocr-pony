@@ -21,7 +21,9 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 ## §I INTERFACES
 
 - cmd: `ocr-pony --schema <schema.json> --file <path>` → stdout schema-valid JSON (default pure JSON only); `--verbose` → progress log lines on stdout during execution then trailing schema-valid JSON; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit; `--help` epilog documents `OCR_PONY_LOG_DIR`, no-cloud Logfire, verbose progress-on-stdout
-- env: `XAI_API_KEY` ! set for live model calls; `OCR_PONY_LOG_DIR` ? local log/span dir (default `.logs`); `LOGFIRE_SEND_TO_LOGFIRE` forced false; `LOGFIRE_TOKEN` not required
+- env: `XAI_API_KEY` ! set for live model calls; `OCR_PONY_LOG_DIR` ? local log/span dir (default `.logs`); `LOGFIRE_SEND_TO_LOGFIRE` forced false; `LOGFIRE_TOKEN` not required — all keys owned by `ocr_pony.config`
+- mod: `ocr_pony.config` — sole settings surface (env names, defaults, `DEFAULT_MODEL`); consumers import; no scattered `os.environ` keys outside config
+- files: `.env.example` documents every settings key w/ comments; `.env` stays gitignored
 - pkg: UV `pyproject.toml`, console script `ocr-pony`, requires-python `>=3.14`, deps `click` + `logfire`
 - make: targets `sync` | `install` | `uninstall` | `format` | `lint` | `typecheck` | `test` | `check` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `format` → `uv run ruff format src tests`; `lint` → `ruff check` + `ruff format --check`; `typecheck` → `uv run basedpyright src`; `test` → `uv run pytest`; `check` → `lint` + `test`)
 
@@ -38,6 +40,7 @@ V8: schema-precheck — `--schema` path is JSON Schema file; invalid or unreadab
 V9: file-precheck — `--file` path is readable document (PDF/image); missing path → bail before model call
 V10: tdd — behavior change ! precede failing Python test; suite under `tests/`; `make test` ! green (pytest via UV)
 V11: logfire-local-obs — instrument w/ Logfire SDK; `send_to_logfire=False` (no Logfire cloud); spans/logs → local dir only (`OCR_PONY_LOG_DIR`, default `.logs`); `LOGFIRE_TOKEN` not required; progress/console on stdout only under `--verbose` (default quiet preserves pure JSON); `logfire.instrument_pydantic_ai()` + spans/logs on CLI + extract paths; `.logs/` gitignored
+V12: settings-central — env names, defaults, `DEFAULT_MODEL` live only in `ocr_pony.config`; other modules import; no duplicate settings constants or env-key strings outside config; `.env.example` documents every key
 
 ## §T TASKS
 
@@ -65,6 +68,10 @@ T21|x|tests: local dir receives logs/spans; no cloud send; default stdout pure J
 T22|x|`--help` epilog: log dir env + no-cloud + verbose progress-on-stdout; gitignore `.logs/`|V11,V4,I.cmd
 T23|x|emit progress log messages at key stages (schema load, document load, extract start/end) on stdout when `--verbose`|V7,V4,V11
 T24|x|tests: default stdout pure JSON only; `--verbose` stdout has progress lines + trailing schema-valid JSON|V7,V10,V4
+T25|.|init `src/ocr_pony/config.py`: env names, defaults, DEFAULT_MODEL, resolve log dir + require API key|V12,I.env,I.mod
+T26|.|sweep extract/obs/cli (+ tests): import settings from config; drop local env/const duplicates|V12,V2,V10
+T27|.|add `.env.example` all keys + comments; `.env` remains gitignored|V12,I.files
+T28|.|tests: config defaults/env override; consumers use config; `.env.example` covers documented keys|V12,V10
 
 ## §B BUGS
 
