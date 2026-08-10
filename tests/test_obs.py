@@ -105,7 +105,7 @@ def test_cli_default_stdout_progress_always_on(
     file_path.write_bytes(b"%PDF-1.4 content")
 
     monkeypatch.setattr(
-        "ocr_pony.cli.extract",
+        "ocr_pony.extract.extract",
         lambda *a, **k: dict(_VALID_OUTPUT),
     )
     assert run(schema_path, file_path, verbose=False) == 0
@@ -130,7 +130,7 @@ def test_cli_progress_console_always_on(
     file_path.write_bytes(b"%PDF-1.4 content")
 
     monkeypatch.setattr(
-        "ocr_pony.cli.extract",
+        "ocr_pony.extract.extract",
         lambda *a, **k: dict(_VALID_OUTPUT),
     )
 
@@ -174,7 +174,7 @@ def test_cli_writes_spans_to_local_dir(
     file_path.write_bytes(b"%PDF-1.4")
 
     monkeypatch.setattr(
-        "ocr_pony.cli.extract",
+        "ocr_pony.extract.extract",
         lambda *a, **k: dict(_VALID_OUTPUT),
     )
     assert run(schema_path, file_path) == 0

@@ -83,7 +83,7 @@ T34|x|obs/cli: progress console always on (not gated by `--verbose`); `--verbose
 T35|x|model wait heartbeats during extract (fill silent wait gap) + log token usage/cost_usd after model return|V7,V11,V3
 T37|x|red test: `--help`/`--version`/bare leave `pydantic_ai` + `logfire` unloaded|V4,V10
 T38|x|cli: defer import extract/document/schema/obs/logfire to OCR run path only|V4,V11,V3
-T39|.|green: cold-path asserts + existing help/version suite|V4,V10
+T39|x|green: cold-path asserts + existing help/version suite|V4,V10
 
 ## §B BUGS
 

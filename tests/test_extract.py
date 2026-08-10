@@ -163,7 +163,7 @@ def test_cli_json_stdout_with_mocked_extract(
         validate_instance(schema, _VALID_OUTPUT)
         return dict(_VALID_OUTPUT)
 
-    monkeypatch.setattr("ocr_pony.cli.extract", _fake_extract)
+    monkeypatch.setattr("ocr_pony.extract.extract", _fake_extract)
     code = run(schema_path, file_path)
     assert code == 0
     captured = capsys.readouterr()
@@ -185,7 +185,7 @@ def test_cli_stdout_trailing_json_after_progress(
     file_path.write_bytes(b"\x89PNG\r\n\x1a\n")
 
     monkeypatch.setattr(
-        "ocr_pony.cli.extract",
+        "ocr_pony.extract.extract",
         lambda *a, **k: dict(_VALID_OUTPUT),
     )
     assert run(schema_path, file_path) == 0

@@ -177,7 +177,7 @@ def test_default_stdout_has_progress_and_trailing_json(
     file_path = tmp_path / "doc.pdf"
     file_path.write_bytes(b"%PDF-1.4")
 
-    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    monkeypatch.setattr("ocr_pony.extract.extract", lambda *a, **k: dict(_VALID_OUTPUT))
     assert run(schema_path, file_path, verbose=False) == 0
     out = capsys.readouterr().out
     lower = out.lower()
@@ -206,7 +206,7 @@ def test_verbose_still_has_progress_and_trailing_json(
     file_path = tmp_path / "doc.pdf"
     file_path.write_bytes(b"%PDF-1.4")
 
-    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    monkeypatch.setattr("ocr_pony.extract.extract", lambda *a, **k: dict(_VALID_OUTPUT))
     assert run(schema_path, file_path, verbose=True) == 0
     out = capsys.readouterr().out
 
@@ -234,7 +234,7 @@ def test_verbose_flag_via_cli(
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
     file_path = tmp_path / "doc.pdf"
     file_path.write_bytes(b"%PDF-1.4")
-    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    monkeypatch.setattr("ocr_pony.extract.extract", lambda *a, **k: dict(_VALID_OUTPUT))
 
     result = runner.invoke(
         main,
@@ -260,7 +260,7 @@ def test_success_writes_sibling_json_matching_stdout(
     sibling = file_path.with_suffix(".json")
     assert not sibling.exists()
 
-    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    monkeypatch.setattr("ocr_pony.extract.extract", lambda *a, **k: dict(_VALID_OUTPUT))
     assert run(schema_path, file_path, verbose=True) == 0
     out = capsys.readouterr().out
     trailing = _trailing_json(out)
@@ -303,7 +303,7 @@ def test_failure_leaves_no_new_sibling(
     def _boom(*a: object, **k: object) -> dict[str, Any]:
         raise ExtractError("model failed")
 
-    monkeypatch.setattr("ocr_pony.cli.extract", _boom)
+    monkeypatch.setattr("ocr_pony.extract.extract", _boom)
     assert run(ok_schema, doc2) == 5
     assert not doc2.with_suffix(".json").exists()
     _ = capsys.readouterr()
@@ -320,7 +320,7 @@ def test_success_progress_always_present(
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
     file_path = tmp_path / "doc.pdf"
     file_path.write_bytes(b"%PDF-1.4")
-    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    monkeypatch.setattr("ocr_pony.extract.extract", lambda *a, **k: dict(_VALID_OUTPUT))
 
     assert run(schema_path, file_path, verbose=False) == 0
     out = capsys.readouterr().out.lower()
@@ -343,7 +343,7 @@ def test_default_stdout_detailed_stages(
     # multi-byte payload so "bytes=" progress is meaningful
     file_path.write_bytes(b"%PDF-1.4" + b"\x00" * 100)
 
-    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    monkeypatch.setattr("ocr_pony.extract.extract", lambda *a, **k: dict(_VALID_OUTPUT))
     assert run(schema_path, file_path, verbose=False) == 0
     out = capsys.readouterr().out
     lower = out.lower()
