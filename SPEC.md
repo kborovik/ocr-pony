@@ -37,13 +37,13 @@ V9: file-precheck — second arg is readable document path (PDF/image); missing 
 id|status|task|cites
 T1|x|init git + UV project Python 3.14 + pyproject + console entry `ocr-pony`|V6
 T2|x|Makefile: sync, lint, typecheck, run, clean — inline only, no scripts/|V5,V6
-T3|.|CLI skeleton: two positional args schema + file, --help|V4,I.cmd
-T4|.|load + validate JSON Schema; bail on invalid before model|V8
-T5|.|PydanticAI Agent + Grok 4.5 multimodal; dynamic structured output from schema|V1,V3
-T6|.|validate model output against schema; emit JSON stdout; errors stderr|V1,V7
-T7|.|wire XAI_API_KEY + readable-file precheck|V9,I.env
+T3|x|CLI skeleton: two positional args schema + file, --help|V4,I.cmd
+T4|x|load + validate JSON Schema; bail on invalid before model|V8
+T5|x|PydanticAI Agent + Grok 4.5 multimodal; dynamic structured output from schema|V1,V3
+T6|x|validate model output against schema; emit JSON stdout; errors stderr|V1,V7
+T7|x|wire XAI_API_KEY + readable-file precheck|V9,I.env
 T8|.|smoke: `make run` on data/corriganoil-idp-form.{json,pdf}|V1,I.cmd
-T9|.|typecheck + lint green under UV|V2,V6
+T9|x|typecheck + lint green under UV|V2,V6
 
 ## §B BUGS
 
