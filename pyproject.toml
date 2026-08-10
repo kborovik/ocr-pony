@@ -1,6 +1,6 @@
 [project]
 name = "ocr-pony"
-version = "0.1.0"
+version = "0.2.0"
 description = "Schema-bound OCR CLI via PydanticAI + xAI Grok"
 authors = [
     { name = "Konstantin Borovik", email = "github@lab5.ca" }
