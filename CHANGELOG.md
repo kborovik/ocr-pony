@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [v0.2.1] - 2026-08-10
+
 ### Changed
 
 - **Cold-path CLI:** `--help`, `--version`, and bare invoke no longer import
