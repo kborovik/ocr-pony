@@ -10,8 +10,8 @@ help: ## Show targets
 sync: ## Install deps into .venv via UV
 	$(UV) sync --all-groups
 
-install: ## Install ocr-pony on PATH via uv tool
-	$(UV) tool install --force --from . ocr-pony
+install: ## Install ocr-pony on PATH via uv tool (editable)
+	$(UV) tool install --force --editable --from . ocr-pony
 
 uninstall: ## Remove ocr-pony uv tool install
 	$(UV) tool uninstall ocr-pony

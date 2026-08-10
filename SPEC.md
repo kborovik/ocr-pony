@@ -18,7 +18,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 - cmd: `ocr-pony <schema.json> <file>` → stdout JSON matching schema; errors → stderr + non-zero exit
 - env: `XAI_API_KEY` ! set for live model calls
 - pkg: UV `pyproject.toml`, console script `ocr-pony`, requires-python `>=3.14`
-- make: targets `sync` | `install` | `uninstall` | `lint` | `typecheck` | `run` | `clean` (inline recipes only; `install` → `uv tool install --force --from . ocr-pony`)
+- make: targets `sync` | `install` | `uninstall` | `lint` | `typecheck` | `run` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`)
 
 ## §V INVARIANTS
 
