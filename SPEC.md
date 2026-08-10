@@ -60,7 +60,7 @@ T16|x|agent-oriented `--help` (purpose, required opts, examples, env, exit codes
 T17|x|Makefile `run` flag form; tests: bare help + required flags + prechecks via opts|V4,V5,V8,V9,V10,I.cmd,I.make
 T18|x|add `logfire` dep via UV; pin in `pyproject.toml`|V11,I.pkg
 T19|x|configure logfire local-only: `send_to_logfire=False`, export spans/logs to `OCR_PONY_LOG_DIR` (default `.logs`), create dir; progress/console stdout only under `--verbose`|V11,V7,I.env
-T20|.|instrument `pydantic_ai` + CLI/extract spans; `force_flush` on process exit|V11,V3
+T20|x|instrument `pydantic_ai` + CLI/extract spans; `force_flush` on process exit|V11,V3
 T21|.|tests: local dir receives logs/spans; no cloud send; default stdout pure JSON; `--verbose` allows progress lines|V11,V7,V10
 T22|.|`--help` epilog: log dir env + no-cloud + verbose progress-on-stdout; gitignore `.logs/`|V11,V4,I.cmd
 T23|.|emit progress log messages at key stages (schema load, document load, extract start/end) on stdout when `--verbose`|V7,V4,V11

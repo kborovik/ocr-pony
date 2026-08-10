@@ -7,12 +7,17 @@ import sys
 from pathlib import Path
 
 import click
+import logfire
 
 from ocr_pony import __version__
 from ocr_pony.document import load_document
 from ocr_pony.errors import OcrPonyError
 from ocr_pony.extract import extract
-from ocr_pony.obs import configure_observability, shutdown_observability
+from ocr_pony.obs import (
+    configure_observability,
+    instrument_observability,
+    shutdown_observability,
+)
 from ocr_pony.schema import load_schema
 
 _HELP_EPILOG = """\
@@ -39,10 +44,16 @@ Exit codes:
 def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     """Execute extraction; write JSON to stdout. Return process exit code."""
     configure_observability(verbose=verbose)
+    instrument_observability()
     try:
-        schema = load_schema(schema_path)
-        data, media_type = load_document(file_path)
-        result = extract(schema, data, media_type)
+        with logfire.span(
+            "ocr-pony.run",
+            schema_path=str(schema_path),
+            file_path=str(file_path),
+        ):
+            schema = load_schema(schema_path)
+            data, media_type = load_document(file_path)
+            result = extract(schema, data, media_type)
     except OcrPonyError as exc:
         print(exc.message, file=sys.stderr)
         return exc.exit_code

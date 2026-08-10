@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
+import logfire
 from pydantic_ai import Agent, BinaryContent, ModelRetry, StructuredDict
 from pydantic_ai.exceptions import UnexpectedModelBehavior, UserError
 
@@ -45,49 +46,55 @@ def extract(
     """
     require_api_key()
 
-    name = str(schema.get("title") or schema.get("$id") or "ExtractedDocument")
-    description = str(schema.get("description") or "Fields extracted from the document")
-    output_type = StructuredDict(schema, name=name, description=description)
+    with logfire.span(
+        "ocr-pony.extract",
+        media_type=media_type,
+        model=str(model),
+        bytes=len(data),
+    ):
+        name = str(schema.get("title") or schema.get("$id") or "ExtractedDocument")
+        description = str(schema.get("description") or "Fields extracted from the document")
+        output_type = StructuredDict(schema, name=name, description=description)
 
-    agent: Agent[None, dict[str, Any]] = Agent(
-        model,
-        output_type=output_type,
-        instructions=_INSTRUCTIONS,
-        retries=2,
-    )
-
-    def _validate_against_schema(output: dict[str, Any]) -> dict[str, Any]:
-        try:
-            validate_instance(schema, output)
-        except ExtractError as exc:
-            raise ModelRetry(exc.message) from exc
-        return output
-
-    agent.output_validator(_validate_against_schema)
-
-    try:
-        result = agent.run_sync(
-            [
-                "Extract structured data from this document according to the JSON Schema.",
-                BinaryContent(data=data, media_type=media_type),
-            ]
+        agent: Agent[None, dict[str, Any]] = Agent(
+            model,
+            output_type=output_type,
+            instructions=_INSTRUCTIONS,
+            retries=2,
         )
-    except UserError as exc:
-        msg = str(exc)
-        if "XAI_API_KEY" in msg:
-            raise ConfigError(msg) from exc
-        raise ExtractError(msg) from exc
-    except UnexpectedModelBehavior as exc:
-        raise ExtractError(f"model failed to produce valid output: {exc}") from exc
-    except ExtractError:
-        raise
-    except ConfigError:
-        raise
-    except Exception as exc:
-        raise ExtractError(f"extraction failed: {exc}") from exc
 
-    output: JsonObject = result.output
+        def _validate_against_schema(output: dict[str, Any]) -> dict[str, Any]:
+            try:
+                validate_instance(schema, output)
+            except ExtractError as exc:
+                raise ModelRetry(exc.message) from exc
+            return output
 
-    # Final hard gate (validator already ran; re-check for V1).
-    validate_instance(schema, output)
-    return output
+        agent.output_validator(_validate_against_schema)
+
+        try:
+            result = agent.run_sync(
+                [
+                    "Extract structured data from this document according to the JSON Schema.",
+                    BinaryContent(data=data, media_type=media_type),
+                ]
+            )
+        except UserError as exc:
+            msg = str(exc)
+            if "XAI_API_KEY" in msg:
+                raise ConfigError(msg) from exc
+            raise ExtractError(msg) from exc
+        except UnexpectedModelBehavior as exc:
+            raise ExtractError(f"model failed to produce valid output: {exc}") from exc
+        except ExtractError:
+            raise
+        except ConfigError:
+            raise
+        except Exception as exc:
+            raise ExtractError(f"extraction failed: {exc}") from exc
+
+        output: JsonObject = result.output
+
+        # Final hard gate (validator already ran; re-check for V1).
+        validate_instance(schema, output)
+        return output
