@@ -20,7 +20,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 
 ## §I INTERFACES
 
-- cmd: `ocr-pony --schema <schema.json> --file <path>` → stdout schema-valid JSON (default pure JSON only); `--verbose` → progress log lines on stdout during execution then trailing schema-valid JSON; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit; `--help` epilog documents `OCR_PONY_LOG_DIR`, no-cloud Logfire, verbose progress-on-stdout
+- cmd: `ocr-pony --schema <schema.json> --file <path>` → write schema-valid JSON sibling of path (`<stem>.json`) + stdout schema-valid JSON (default pure JSON only); `--verbose` → progress log lines on stdout during execution then trailing schema-valid JSON; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit (no sibling write on failure); `--help` epilog documents `OCR_PONY_LOG_DIR`, no-cloud Logfire, verbose progress-on-stdout, default sibling JSON write
 - env: `XAI_API_KEY` ! set for live model calls; `OCR_PONY_LOG_DIR` ? local log/span dir (default `.logs`); `LOGFIRE_SEND_TO_LOGFIRE` forced false; `LOGFIRE_TOKEN` not required — all keys owned by `ocr_pony.config`
 - mod: `ocr_pony.config` — sole settings surface (env names, defaults, `DEFAULT_MODEL`); consumers import; no scattered `os.environ` keys outside config
 - files: `.env.example` documents every settings key w/ comments; `.env` stays gitignored
@@ -32,10 +32,10 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 V1: schema-bound-extract — given JSON Schema S + file F, stdout object ! validate against S; free-form or unschemaed success output forbidden
 V2: strict-types — every `.py` module strictly typed; lint + basedpyright ! pass under UV
 V3: pydantic-ai-agent — OCR path uses PydanticAI Agent + multimodal Grok 4.5; raw HTTP not primary surface
-V4: click-cli — Click owns public CLI; required opts `--schema` PATH + `--file` PATH (not positionals); bare invoke → help exit 0; `--version`/`--verbose` OK; `--verbose` → progress logs on stdout during execution; `--help` text agent-oriented (purpose, required opts, examples, env `XAI_API_KEY` + `OCR_PONY_LOG_DIR`, verbose progress, exit codes, no-cloud Logfire)
+V4: click-cli — Click owns public CLI; required opts `--schema` PATH + `--file` PATH (not positionals); bare invoke → help exit 0; `--version`/`--verbose` OK; `--verbose` → progress logs on stdout during execution; `--help` text agent-oriented (purpose, required opts, examples, env `XAI_API_KEY` + `OCR_PONY_LOG_DIR`, verbose progress, exit codes, no-cloud Logfire, default write result JSON beside `--file`)
 V5: makefile-automation — all developer commands via Makefile targets; no `scripts/` directory
 V6: uv-toolchain — deps + venv + lint via UV; Python 3.14 pinned
-V7: json-stdout — default success → valid JSON on stdout only (no progress lines); `--verbose` → progress log lines on stdout during execution, trailing payload ! schema-valid JSON; errors → stderr + non-zero exit
+V7: json-stdout — success → write schema-valid JSON sibling of `--file` (`<path.stem>.json`, overwrite OK) AND emit schema-valid JSON on stdout; default stdout pure JSON only (no progress lines); `--verbose` → progress log lines on stdout during execution, trailing payload ! schema-valid JSON; errors → stderr + non-zero exit (no sibling write on failure)
 V8: schema-precheck — `--schema` path is JSON Schema file; invalid or unreadable → bail before model call
 V9: file-precheck — `--file` path is readable document (PDF/image); missing path → bail before model call
 V10: tdd — behavior change ! precede failing Python test; suite under `tests/`; `make test` ! green (pytest via UV)
@@ -72,6 +72,9 @@ T25|x|init `src/ocr_pony/config.py`: env names, defaults, DEFAULT_MODEL, resolve
 T26|x|sweep extract/obs/cli (+ tests): import settings from config; drop local env/const duplicates|V12,V2,V10
 T27|x|add `.env.example` all keys + comments; `.env` remains gitignored|V12,I.files
 T28|x|tests: config defaults/env override; consumers use config; `.env.example` covers documented keys|V12,V10
+T29|.|default success: write schema-valid JSON sibling of `--file` (`<stem>.json`); keep stdout JSON|V7,I.cmd
+T30|.|tests: success writes sibling JSON matching stdout; failure leaves no new sibling; verbose dual-write|V7,V10
+T31|.|`--help`/epilog: document default sibling write path|V4,V7,I.cmd
 
 ## §B BUGS
 
