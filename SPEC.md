@@ -68,7 +68,7 @@ T21|x|tests: local dir receives logs/spans; no cloud send; default stdout pure J
 T22|x|`--help` epilog: log dir env + no-cloud + verbose progress-on-stdout; gitignore `.logs/`|V11,V4,I.cmd
 T23|x|emit progress log messages at key stages (schema load, document load, extract start/end) on stdout when `--verbose`|V7,V4,V11
 T24|x|tests: default stdout pure JSON only; `--verbose` stdout has progress lines + trailing schema-valid JSON|V7,V10,V4
-T25|.|init `src/ocr_pony/config.py`: env names, defaults, DEFAULT_MODEL, resolve log dir + require API key|V12,I.env,I.mod
+T25|x|init `src/ocr_pony/config.py`: env names, defaults, DEFAULT_MODEL, resolve log dir + require API key|V12,I.env,I.mod
 T26|.|sweep extract/obs/cli (+ tests): import settings from config; drop local env/const duplicates|V12,V2,V10
 T27|.|add `.env.example` all keys + comments; `.env` remains gitignored|V12,I.files
 T28|.|tests: config defaults/env override; consumers use config; `.env.example` covers documented keys|V12,V10
