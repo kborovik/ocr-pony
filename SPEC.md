@@ -15,14 +15,13 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 - basedpyright for type checking (not pyright)
 - Test-Driven Development (TDD); Python tests required (pytest)
 - Makefile owns all automation — no `scripts/` directory
-- Fixture pair: `data/corriganoil-idp-form.json` + `.pdf`
 
 ## §I INTERFACES
 
 - cmd: `ocr-pony --schema <schema.json> --file <path>` → stdout JSON matching schema; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit
 - env: `XAI_API_KEY` ! set for live model calls
 - pkg: UV `pyproject.toml`, console script `ocr-pony`, requires-python `>=3.14`, dep `click`
-- make: targets `sync` | `install` | `uninstall` | `format` | `lint` | `typecheck` | `test` | `check` | `run` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `format` → `uv run ruff format src tests`; `lint` → `ruff check` + `ruff format --check`; `typecheck` → `uv run basedpyright src`; `test` → `uv run pytest`; `check` → `lint` + `test`; `run` → `ocr-pony --schema $(SCHEMA) --file $(FILE)`)
+- make: targets `sync` | `install` | `uninstall` | `format` | `lint` | `typecheck` | `test` | `check` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `format` → `uv run ruff format src tests`; `lint` → `ruff check` + `ruff format --check`; `typecheck` → `uv run basedpyright src`; `test` → `uv run pytest`; `check` → `lint` + `test`)
 
 ## §V INVARIANTS
 

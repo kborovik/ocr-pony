@@ -1,42 +1,37 @@
-.PHONY: sync install uninstall format lint typecheck test check run clean help
+.PHONY: sync install uninstall format lint typecheck test check clean help
 
 UV ?= uv
-SCHEMA ?= data/corriganoil-idp-form.json
-FILE ?= data/corriganoil-idp-form.pdf
 
-help: ## Show targets
+help:
 	@grep -E '^[a-zA-Z_.-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
 
-.venv: ## Create Python virtualenv if missing
+.venv:
 	$(UV) venv
 
-sync: .venv ## Install deps into .venv via UV
+sync: .venv ## Install deps
 	$(UV) sync --all-groups
 
-install: ## Install ocr-pony on PATH via uv tool (editable)
+install: ## Install tool on PATH
 	$(UV) tool install --force --editable --from . ocr-pony
 
-uninstall: ## Remove ocr-pony uv tool install
+uninstall: ## Uninstall tool
 	$(UV) tool uninstall ocr-pony
 
-format: .venv ## Ruff format src + tests
+format: .venv
 	$(UV) run ruff format src tests
 
-lint: .venv ## Ruff check + format check
+lint: .venv
 	$(UV) run ruff check src tests
 	$(UV) run ruff format --check src tests
 
-typecheck: .venv ## basedpyright strict
+typecheck: .venv
 	$(UV) run basedpyright src
 
-test: .venv ## Pytest suite
+test: .venv
 	$(UV) run pytest
 
-check: lint test ## Lint + test
+check: typecheck lint test ## Run typecheck + lint + test
 
-run: .venv ## OCR extract: --schema SCHEMA --file FILE → JSON stdout
-	$(UV) run ocr-pony --schema $(SCHEMA) --file $(FILE)
-
-clean: ## Drop caches and build artifacts (keep .venv)
+clean: ## Clean caches/build
 	rm -rf dist build .ruff_cache .mypy_cache .pytest_cache
 	find src tests -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
