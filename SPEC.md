@@ -11,6 +11,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 - xAI Grok 4.5 multimodal as OCR engine
 - UV for venv, deps, lint
 - basedpyright for type checking (not pyright)
+- Test-Driven Development (TDD); Python tests required (pytest)
 - Makefile owns all automation — no `scripts/` directory
 - Fixture pair: `data/corriganoil-idp-form.json` + `.pdf`
 
@@ -19,7 +20,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 - cmd: `ocr-pony <schema.json> <file>` → stdout JSON matching schema; errors → stderr + non-zero exit
 - env: `XAI_API_KEY` ! set for live model calls
 - pkg: UV `pyproject.toml`, console script `ocr-pony`, requires-python `>=3.14`
-- make: targets `sync` | `install` | `uninstall` | `lint` | `typecheck` | `run` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `typecheck` → `uv run basedpyright src`)
+- make: targets `sync` | `install` | `uninstall` | `lint` | `typecheck` | `test` | `run` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `typecheck` → `uv run basedpyright src`; `test` → `uv run pytest`)
 
 ## §V INVARIANTS
 
@@ -32,6 +33,7 @@ V6: uv-toolchain — deps + venv + lint via UV; Python 3.14 pinned
 V7: json-stdout — success → valid JSON on stdout only; errors → stderr + non-zero exit
 V8: schema-precheck — first arg is JSON Schema file; invalid or unreadable schema → bail before model call
 V9: file-precheck — second arg is readable document path (PDF/image); missing path → bail before model call
+V10: tdd — behavior change ! precede failing Python test; suite under `tests/`; `make test` ! green (pytest via UV)
 
 ## §T TASKS
 
@@ -46,6 +48,9 @@ T7|x|wire XAI_API_KEY + readable-file precheck|V9,I.env
 T8|.|smoke: `make run` on data/corriganoil-idp-form.{json,pdf}|V1,I.cmd
 T9|x|typecheck + lint green under UV|V2,V6
 T10|.|swap typecheck to basedpyright: dep, config, Makefile typecheck, green|V2,V6,I.make
+T11|.|add pytest + tests/ layout + Makefile test target; `make test` green|V10,V5,V6,I.make
+T12|.|Python tests: schema/document/CLI prechecks (invalid schema, missing file, --help)|V8,V9,V4,V10
+T13|.|Python tests: extract path w/ TestModel or mock (no live XAI); schema-valid stdout|V1,V3,V7,V10
 
 ## §B BUGS
 
