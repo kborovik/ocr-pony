@@ -20,6 +20,8 @@ ENV_LOGFIRE_TOKEN: str = "LOGFIRE_TOKEN"
 # Defaults
 DEFAULT_LOG_DIR: str = ".logs"
 DEFAULT_MODEL: str = "xai:grok-4.5"
+# Seconds between "still waiting" progress lines during the model call (V7 wait-gap).
+DEFAULT_MODEL_HEARTBEAT_S: float = 10.0
 
 # Documented keys for .env.example coverage checks (V12, I.files)
 SETTINGS_ENV_KEYS: tuple[str, ...] = (

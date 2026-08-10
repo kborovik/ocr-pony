@@ -75,8 +75,10 @@ Bare `ocr-pony` (no options) prints help and exits `0`.
 3. Runs multimodal Grok 4.5 via PydanticAI with structured output bound to your schema.
 4. Validates the result against the schema and prints JSON to **stdout**.
 
-**Default success:** only schema-valid JSON on stdout (suitable for pipes).  
-**`--verbose`:** progress lines on stdout during the run, then trailing schema-valid JSON.
+**Default success:** detailed progress on stdout (including model-wait heartbeats and
+token usage / best-effort `cost_usd`), then trailing schema-valid JSON; also writes
+sibling `<stem>.json` beside `--file`.  
+**`--verbose`:** extra debug detail on stdout (in addition to progress).
 
 Errors go to **stderr** with a non-zero exit code.
 

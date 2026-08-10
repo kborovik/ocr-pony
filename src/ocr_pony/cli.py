@@ -52,7 +52,8 @@ Output:
 Observability:
   Spans and logs export to {ENV_LOG_DIR} only (no Logfire cloud).
   Detailed progress stages always print on stdout (schema load, document
-  load, extract/model, validate, sibling write path).
+  load, extract/model, model wait heartbeats, token usage/cost, validate,
+  sibling write path).
   --verbose: extra debug detail on stdout (in addition to progress).
 
 \b

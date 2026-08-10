@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -60,6 +61,85 @@ def test_extract_testmodel_invalid_output_raises(api_key: None) -> None:
     model = TestModel(custom_output_args={"name": "only-name"})
     with pytest.raises(ExtractError):
         extract(_MIN_SCHEMA, b"%PDF-1.4", "application/pdf", model=model)
+
+
+def test_model_wait_heartbeats_emit_progress(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Wait-gap heartbeats log elapsed progress while the model call is blocked."""
+    from ocr_pony.extract import model_wait_heartbeats
+    from ocr_pony.obs import (
+        configure_observability,
+        reset_observability_for_tests,
+        shutdown_observability,
+    )
+
+    monkeypatch.setenv("OCR_PONY_LOG_DIR", str(tmp_path / "logs"))
+    reset_observability_for_tests()
+    configure_observability(verbose=False)
+    try:
+        with model_wait_heartbeats(interval_s=0.15):
+            time.sleep(0.4)
+    finally:
+        shutdown_observability()
+        reset_observability_for_tests()
+
+    out = capsys.readouterr().out.lower()
+    assert "model waiting" in out
+    assert "elapsed" in out
+
+
+def test_extract_logs_usage_and_cost(
+    api_key: None,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """After model returns, progress includes token counts and best-effort cost_usd."""
+    from ocr_pony.obs import (
+        configure_observability,
+        reset_observability_for_tests,
+        shutdown_observability,
+    )
+
+    monkeypatch.setenv("OCR_PONY_LOG_DIR", str(tmp_path / "logs"))
+    reset_observability_for_tests()
+    configure_observability(verbose=False)
+    try:
+        model = TestModel(custom_output_args=dict(_VALID_OUTPUT))
+        result = extract(
+            _MIN_SCHEMA,
+            b"%PDF-1.4 fixture",
+            "application/pdf",
+            model=model,
+        )
+    finally:
+        shutdown_observability()
+        reset_observability_for_tests()
+
+    assert result == _VALID_OUTPUT
+    out = capsys.readouterr().out.lower()
+    assert "model usage" in out
+    assert "input_tokens" in out
+    assert "output_tokens" in out
+    assert "cost_usd" in out
+
+
+def test_estimate_cost_usd_for_grok_model_ref() -> None:
+    """genai-prices can price grok-4.5 when usage.cost is unset."""
+    from decimal import Decimal
+
+    from pydantic_ai.usage import RunUsage
+
+    from ocr_pony.extract import estimate_cost_usd
+
+    usage = RunUsage(input_tokens=1000, output_tokens=100)
+    cost = estimate_cost_usd(usage, "xai:grok-4.5")
+    assert cost is not None
+    assert isinstance(cost, Decimal)
+    assert cost > 0
 
 
 def test_cli_json_stdout_with_mocked_extract(

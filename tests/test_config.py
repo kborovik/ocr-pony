@@ -161,7 +161,10 @@ def test_consumers_do_not_hardcode_env_key_literals() -> None:
 def test_extract_imports_default_model_from_config() -> None:
     """Consumers use config.DEFAULT_MODEL (import graph check)."""
     extract_src = (_SRC / "extract.py").read_text(encoding="utf-8")
-    assert re.search(r"from ocr_pony\.config import .*DEFAULT_MODEL", extract_src)
+    assert re.search(
+        r"from ocr_pony\.config import[\s\S]*?DEFAULT_MODEL",
+        extract_src,
+    )
     assert "DEFAULT_MODEL" not in extract_src.split("from ocr_pony.config")[0]
 
 
