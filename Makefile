@@ -34,8 +34,8 @@ test: .venv ## Pytest suite
 
 check: lint test ## Lint + test
 
-run: .venv ## OCR extract: SCHEMA + FILE → JSON stdout
-	$(UV) run ocr-pony $(SCHEMA) $(FILE)
+run: .venv ## OCR extract: --schema SCHEMA --file FILE → JSON stdout
+	$(UV) run ocr-pony --schema $(SCHEMA) --file $(FILE)
 
 clean: ## Drop caches and build artifacts (keep .venv)
 	rm -rf dist build .ruff_cache .mypy_cache .pytest_cache
