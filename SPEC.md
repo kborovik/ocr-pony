@@ -10,6 +10,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 - PydanticAI agent framework (https://pydantic.dev/docs/ai/overview/)
 - xAI Grok 4.5 multimodal as OCR engine
 - UV for venv, deps, lint
+- code format via `uv run ruff format`
 - basedpyright for type checking (not pyright)
 - Test-Driven Development (TDD); Python tests required (pytest)
 - Makefile owns all automation — no `scripts/` directory
@@ -20,7 +21,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 - cmd: `ocr-pony <schema.json> <file>` → stdout JSON matching schema; errors → stderr + non-zero exit
 - env: `XAI_API_KEY` ! set for live model calls
 - pkg: UV `pyproject.toml`, console script `ocr-pony`, requires-python `>=3.14`
-- make: targets `sync` | `install` | `uninstall` | `lint` | `typecheck` | `test` | `run` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `typecheck` → `uv run basedpyright src`; `test` → `uv run pytest`)
+- make: targets `sync` | `install` | `uninstall` | `format` | `lint` | `typecheck` | `test` | `run` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `format` → `uv run ruff format src tests`; `lint` → `ruff check` + `ruff format --check`; `typecheck` → `uv run basedpyright src`; `test` → `uv run pytest`)
 
 ## §V INVARIANTS
 
@@ -51,6 +52,7 @@ T10|.|swap typecheck to basedpyright: dep, config, Makefile typecheck, green|V2,
 T11|.|add pytest + tests/ layout + Makefile test target; `make test` green|V10,V5,V6,I.make
 T12|.|Python tests: schema/document/CLI prechecks (invalid schema, missing file, --help)|V8,V9,V4,V10
 T13|.|Python tests: extract path w/ TestModel or mock (no live XAI); schema-valid stdout|V1,V3,V7,V10
+T14|.|Makefile format: `uv run ruff format` on src (+ tests); wire help|V5,V6,I.make
 
 ## §B BUGS
 
