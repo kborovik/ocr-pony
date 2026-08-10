@@ -1,0 +1,103 @@
+"""Extract path tests with TestModel — no live XAI (V1, V3, V7, V10)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic_ai.models.test import TestModel
+
+from ocr_pony.cli import run
+from ocr_pony.errors import ConfigError, ExtractError
+from ocr_pony.extract import extract, require_api_key
+from ocr_pony.schema import validate_instance
+
+_MIN_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "name": {"type": "string"},
+        "qty": {"type": "integer"},
+    },
+    "required": ["name", "qty"],
+    "additionalProperties": False,
+}
+
+_VALID_OUTPUT: dict[str, Any] = {"name": "propane", "qty": 2}
+
+
+@pytest.fixture
+def api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XAI_API_KEY", "test-key-not-real")
+
+
+def test_require_api_key_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
+    with pytest.raises(ConfigError, match="XAI_API_KEY"):
+        require_api_key()
+
+
+def test_extract_testmodel_schema_valid(api_key: None) -> None:
+    model = TestModel(custom_output_args=dict(_VALID_OUTPUT))
+    result = extract(_MIN_SCHEMA, b"%PDF-1.4 fixture", "application/pdf", model=model)
+    assert result == _VALID_OUTPUT
+    validate_instance(_MIN_SCHEMA, result)
+
+
+def test_extract_testmodel_invalid_output_raises(api_key: None) -> None:
+    # missing required fields → schema validation fails after retries
+    model = TestModel(custom_output_args={"name": "only-name"})
+    with pytest.raises(ExtractError):
+        extract(_MIN_SCHEMA, b"%PDF-1.4", "application/pdf", model=model)
+
+
+def test_cli_json_stdout_with_mocked_extract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    schema_path = tmp_path / "schema.json"
+    schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
+    file_path = tmp_path / "doc.pdf"
+    file_path.write_bytes(b"%PDF-1.4 content")
+
+    def _fake_extract(
+        schema: dict[str, Any],
+        data: bytes,
+        media_type: str,
+        **kwargs: object,
+    ) -> dict[str, Any]:
+        assert media_type == "application/pdf"
+        assert data.startswith(b"%PDF")
+        validate_instance(schema, _VALID_OUTPUT)
+        return dict(_VALID_OUTPUT)
+
+    monkeypatch.setattr("ocr_pony.cli.extract", _fake_extract)
+    code = run(schema_path, file_path)
+    assert code == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    payload = json.loads(captured.out)
+    assert payload == _VALID_OUTPUT
+
+
+def test_cli_stdout_is_only_json(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    schema_path = tmp_path / "schema.json"
+    schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
+    file_path = tmp_path / "doc.png"
+    file_path.write_bytes(b"\x89PNG\r\n\x1a\n")
+
+    monkeypatch.setattr(
+        "ocr_pony.cli.extract",
+        lambda *a, **k: dict(_VALID_OUTPUT),
+    )
+    assert run(schema_path, file_path) == 0
+    out = capsys.readouterr().out
+    # entire stdout must parse as JSON (V7)
+    parsed = json.loads(out)
+    assert isinstance(parsed, dict)
