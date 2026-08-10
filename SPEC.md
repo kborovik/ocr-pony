@@ -35,7 +35,7 @@ V3: pydantic-ai-agent — OCR path uses PydanticAI Agent + multimodal Grok 4.5; 
 V4: click-cli — Click owns public CLI; required opts `--schema` PATH + `--file` PATH (not positionals); bare invoke → help exit 0; `--version`/`--verbose` OK; always detailed progress on stdout during execution; `--verbose` ? extra debug detail; `--help` text agent-oriented (purpose, required opts, examples, env `XAI_API_KEY` + `OCR_PONY_LOG_DIR`, always detailed progress, exit codes, no-cloud Logfire, default write result JSON beside `--file`)
 V5: makefile-automation — all developer commands via Makefile targets; no `scripts/` directory
 V6: uv-toolchain — deps + venv + lint via UV; Python 3.14 pinned
-V7: json-stdout — success → write schema-valid JSON sibling of `--file` (`<path.stem>.json`, overwrite OK) AND emit detailed progress lines on stdout during execution then trailing schema-valid JSON; progress ! include stages schema load, document load (bytes/media), extract/model call, validate, sibling write path; trailing payload ! schema-valid JSON; errors → stderr + non-zero exit (no sibling write on failure)
+V7: json-stdout — success → write schema-valid JSON sibling of `--file` (`<path.stem>.json`, overwrite OK) AND emit detailed progress lines on stdout during execution then trailing schema-valid JSON; progress ! include stages schema load, document load (bytes/media), extract/model call, model wait heartbeats during long model call (elapsed Ns), model usage (input/output/total tokens + best-effort cost_usd), validate, sibling write path; trailing payload ! schema-valid JSON; errors → stderr + non-zero exit (no sibling write on failure)
 V8: schema-precheck — `--schema` path is JSON Schema file; invalid or unreadable → bail before model call
 V9: file-precheck — `--file` path is readable document (PDF/image); missing path → bail before model call
 V10: tdd — behavior change ! precede failing Python test; suite under `tests/`; `make test` ! green (pytest via UV)
@@ -78,6 +78,7 @@ T31|x|`--help`/epilog: document default sibling write path + always detailed pro
 T32|x|always emit detailed progress on stdout (schema, doc bytes/media, extract/model, validate, sibling write); trailing JSON|V7,V4,V11
 T33|x|tests: default stdout has detailed progress + trailing schema-valid JSON; retire pure-JSON-only default asserts|V7,V10,V4
 T34|x|obs/cli: progress console always on (not gated by `--verbose`); `--verbose` ? extra debug only|V11,V7,V4
+T35|x|model wait heartbeats during extract (fill silent wait gap) + log token usage/cost_usd after model return|V7,V11,V3
 
 ## §B BUGS
 
