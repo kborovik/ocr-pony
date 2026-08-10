@@ -58,8 +58,13 @@ Exit codes:
 """
 
 
+def sibling_json_path(file_path: Path) -> Path:
+    """Return ``<stem>.json`` beside the document (V7, I.cmd)."""
+    return file_path.with_suffix(".json")
+
+
 def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
-    """Execute extraction; write JSON to stdout. Return process exit code."""
+    """Execute extraction; write sibling JSON + stdout JSON. Return exit code."""
     configure_observability(verbose=verbose)
     instrument_observability()
     try:
@@ -79,12 +84,21 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
             )
             result = extract(schema, data, media_type)
             logfire.info("extract end fields={nfields}", nfields=len(result))
+            # V7: write schema-valid JSON sibling of --file (overwrite OK).
+            # Sibling write only after successful extract — failures leave no new file.
+            out_path = sibling_json_path(file_path)
+            out_path.write_text(
+                json.dumps(result, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            logfire.info("wrote sibling JSON {path}", path=str(out_path))
     except OcrPonyError as exc:
         print(exc.message, file=sys.stderr)
         return exc.exit_code
     finally:
         shutdown_observability()
 
+    # V7: trailing schema-valid JSON on stdout (after any progress lines).
     json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
     return 0
