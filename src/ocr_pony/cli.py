@@ -14,6 +14,26 @@ from ocr_pony.errors import OcrPonyError
 from ocr_pony.extract import extract
 from ocr_pony.schema import load_schema
 
+_HELP_EPILOG = """\
+\b
+Examples:
+  ocr-pony --schema schema.json --file form.pdf
+  ocr-pony --schema schema.json --file scan.png > out.json
+
+\b
+Environment:
+  XAI_API_KEY  Required for live model calls (xAI Grok).
+
+\b
+Exit codes:
+  0  Success; schema-valid JSON on stdout only
+  2  Invalid or unreadable JSON Schema (--schema)
+  3  Missing or unreadable document (--file)
+  4  Missing config (e.g. XAI_API_KEY)
+  5  Extraction or model failure
+  1  Other error
+"""
+
 
 def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     """Execute extraction; write JSON to stdout. Return process exit code."""
@@ -35,20 +55,25 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     return 0
 
 
-@click.command(name="ocr-pony")
+@click.command(
+    name="ocr-pony",
+    epilog=_HELP_EPILOG,
+)
 @click.option(
     "--schema",
     "schema_path",
     type=click.Path(path_type=Path),
     default=None,
-    help="Path to JSON Schema file describing the extraction shape",
+    metavar="PATH",
+    help="Required. Path to JSON Schema file describing the extraction shape.",
 )
 @click.option(
     "--file",
     "file_path",
     type=click.Path(path_type=Path),
     default=None,
-    help="Path to document file (PDF or image)",
+    metavar="PATH",
+    help="Required. Path to document file (PDF or image).",
 )
 @click.version_option(version=__version__, prog_name="ocr-pony")
 @click.option(
@@ -56,7 +81,7 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     "--verbose",
     is_flag=True,
     default=False,
-    help="Print diagnostics to stderr",
+    help="Print diagnostics to stderr.",
 )
 @click.pass_context
 def main(
@@ -65,7 +90,15 @@ def main(
     file_path: Path | None,
     verbose: bool,
 ) -> None:
-    """Schema-bound OCR extract via JSON Schema + xAI Grok (PydanticAI)."""
+    """Schema-bound OCR extract via JSON Schema + xAI Grok (PydanticAI).
+
+    Purpose: given a JSON Schema and a PDF/image document, emit
+    schema-valid JSON on stdout using multimodal Grok 4.5 via PydanticAI.
+    Free-form or unschemaed success output is forbidden.
+
+    Required options: --schema PATH, --file PATH.
+    Bare invoke (no options) prints this help and exits 0.
+    """
     # V4: bare invoke → help exit 0 (Click 8.4 no_args_is_help exits 2).
     if schema_path is None and file_path is None:
         click.echo(ctx.get_help())

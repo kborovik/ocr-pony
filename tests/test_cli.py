@@ -34,6 +34,20 @@ def test_help_flag_exits_zero(runner: CliRunner) -> None:
     assert "--file" in result.output
 
 
+def test_help_is_agent_oriented(runner: CliRunner) -> None:
+    """V4: --help covers purpose, required opts, examples, env, exit codes."""
+    result = runner.invoke(main, ["--help"])
+    assert result.exit_code == 0
+    out = result.output
+    assert "Purpose" in out or "schema-bound" in out.lower() or "OCR" in out
+    assert "--schema" in out
+    assert "--file" in out
+    assert "ocr-pony --schema" in out
+    assert "XAI_API_KEY" in out
+    assert "Exit codes" in out
+    assert "0" in out and "2" in out and "3" in out
+
+
 def test_missing_required_flags_exit_nonzero(runner: CliRunner) -> None:
     result = runner.invoke(main, ["--schema", "s.json"])
     assert result.exit_code != 0

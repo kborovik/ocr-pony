@@ -54,7 +54,7 @@ T12|x|Python tests: schema/document/CLI prechecks (invalid schema, missing file,
 T13|x|Python tests: extract path w/ TestModel or mock (no live XAI); schema-valid stdout|V1,V3,V7,V10
 T14|x|Makefile format: `uv run ruff format` on src (+ tests); wire help|V5,V6,I.make
 T15|x|add click dep; swap CLI argparse→Click `--schema`/`--file`; bare invoke → help|V4,I.cmd,I.pkg
-T16|.|agent-oriented `--help` (purpose, required opts, examples, env, exit codes)|V4,I.cmd
+T16|x|agent-oriented `--help` (purpose, required opts, examples, env, exit codes)|V4,I.cmd
 T17|.|Makefile `run` flag form; tests: bare help + required flags + prechecks via opts|V4,V5,V8,V9,V10,I.cmd,I.make
 
 ## §B BUGS
