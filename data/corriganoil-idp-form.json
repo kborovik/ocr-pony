@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://corriganpropane.com/schemas/price-protection-enrollment-2026-2027.json",
+  "title": "CorriganPropanePriceProtectionEnrollment",
+  "description": "Schema for 2026-2027 Price Protection Enrollment forms (Michigan). Designed for OCR extraction and ERP integration.",
+  "type": "object",
+  "required": ["document_metadata", "program_selection", "buyer", "pricing"],
+  "additionalProperties": false,
+
+  "properties": {
+    "document_metadata": {
+      "type": "object",
+      "required": ["page_number", "form_type", "enrollment_deadline"],
+      "properties": {
+        "page_number": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page number in the multi-page scan"
+        },
+        "form_type": {
+          "type": "string",
+          "const": "2026-2027 Price Protection Enrollment"
+        },
+        "enrollment_deadline": {
+          "type": "string",
+          "const": "2026-09-30"
+        },
+        "docusign_envelope_id": {
+          "type": ["string", "null"],
+          "description": "DocuSign Envelope ID if present"
+        },
+        "source_filename": {
+          "type": "string"
+        },
+        "ocr_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Overall OCR confidence for the page (optional)"
+        },
+        "has_attached_receipt": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+
+    "program_selection": {
+      "type": "object",
+      "required": ["selected_program", "delivery_type"],
+      "properties": {
+        "selected_program": {
+          "type": "string",
+          "enum": ["PRE_BUY", "PRICE_LOCK", "PRICE_CAP"],
+          "description": "Primary program selected by the customer"
+        },
+        "delivery_type": {
+          "type": "string",
+          "enum": ["AUTO_FILL", "WILL_CALL"],
+          "description": "Auto-fill or Will Call"
+        },
+        "unit_price": {
+          "type": "number",
+          "description": "Selected price per gallon (e.g. 1.899, 1.999, 2.049, 1.799)"
+        },
+        "auto_fill": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "primary_tank_percentage": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "tank_status": {
+              "type": ["string", "null"],
+              "enum": ["Estimated", "Actual", "Unknown", null]
+            }
+          }
+        },
+        "budget_billing": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pending Credit Approval - Budget Billing checked"
+        },
+        "own_tank_discount": {
+          "type": "boolean",
+          "default": false,
+          "description": "True when $0.100 Own Tank discount applies (price 1.799)"
+        }
+      }
+    },
+
+    "pricing": {
+      "type": "object",
+      "required": ["gallons", "subtotal", "total"],
+      "properties": {
+        "customer_type": {
+          "type": "string",
+          "enum": ["RESIDENTIAL", "COMMERCIAL"],
+          "default": "RESIDENTIAL"
+        },
+        "price_per_gallon": {
+          "type": "number"
+        },
+        "gallons": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Usually ≥ 400"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "sales_tax_rate": {
+          "type": "number",
+          "const": 0.04,
+          "description": "Michigan 4% sales tax"
+        },
+        "sales_tax_amount": {
+          "type": "number"
+        },
+        "account_credit": {
+          "type": "number",
+          "default": 0
+        },
+        "enrollment_fee": {
+          "type": "number",
+          "description": "Usually $50 for Price Lock or Price Cap"
+        },
+        "total": {
+          "type": "number",
+          "description": "Final amount (subtotal + tax - credit + fee)"
+        },
+        "total_payment_today": {
+          "type": ["number", "null"],
+          "description": "Amount paid at time of enrollment (may differ from total)"
+        },
+        "currency": {
+          "type": "string",
+          "const": "USD"
+        }
+      }
+    },
+
+    "payment": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": ["string", "null"],
+          "enum": ["DEBIT_BANK", "CREDIT_CARD", "CHECK", "CASH", null]
+        },
+        "bank": {
+          "type": "object",
+          "properties": {
+            "routing_number": { "type": ["string", "null"] },
+            "account_number": { "type": ["string", "null"] },
+            "account_type": {
+              "type": ["string", "null"],
+              "enum": ["Checking", "Savings", null]
+            },
+            "bank_name": { "type": ["string", "null"] }
+          }
+        },
+        "credit_card": {
+          "type": "object",
+          "properties": {
+            "number": { "type": ["string", "null"] },
+            "expiration_date": { "type": ["string", "null"] },
+            "security_code": { "type": ["string", "null"] }
+          }
+        },
+        "check_number": { "type": ["string", "null"] },
+        "cash_amount": { "type": ["number", "null"] },
+        "notes": {
+          "type": ["string", "null"],
+          "description": "e.g. 'Enrollment Fee Waived', 'pd cash', 'Discover'"
+        }
+      }
+    },
+
+    "buyer": {
+      "type": "object",
+      "required": ["name", "address", "city", "zip_code", "account_number"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full buyer name (may contain two names)"
+        },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "state": {
+          "type": "string",
+          "const": "MI"
+        },
+        "zip_code": {
+          "type": "string",
+          "pattern": "^[0-9]{5}(-[0-9]{4})?$"
+        },
+        "phone": { "type": ["string", "null"] },
+        "email": {
+          "type": ["string", "null"],
+          "format": "email"
+        },
+        "account_number": {
+          "type": "string",
+          "description": "Usually starts with 04- (e.g. 04-KRO0070)"
+        }
+      }
+    },
+
+    "signatures": {
+      "type": "object",
+      "properties": {
+        "buyer_signature_present": {
+          "type": "boolean"
+        },
+        "signature_date": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "YYYY-MM-DD"
+        },
+        "confirmation_checked": {
+          "type": "boolean",
+          "description": "Checkbox confirming information is correct"
+        },
+        "signed_by": {
+          "type": ["string", "null"],
+          "description": "Name appearing next to signature if different from buyer.name"
+        }
+      }
+    },
+
+    "notes_and_attachments": {
+      "type": "object",
+      "properties": {
+        "handwritten_notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "receipt": {
+          "type": "object",
+          "description": "Data from attached Corrigan Oil Co. receipt if present",
+          "properties": {
+            "amount": { "type": "number" },
+            "transaction_date": { "type": "string", "format": "date" },
+            "transaction_id": { "type": ["string", "null"] },
+            "description": { "type": ["string", "null"] }
+          }
+        },
+        "internal_flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "INCOMPLETE_PAYMENT_INFO",
+              "HANDWRITTEN_ONLY",
+              "ENROLLMENT_FEE_WAIVED",
+              "OWN_TANK_DISCOUNT",
+              "BUDGET_BILLING",
+              "LOW_OCR_CONFIDENCE"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
