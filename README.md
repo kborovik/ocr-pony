@@ -1,47 +1,45 @@
 # OCR Pony
 
-Schema-bound OCR CLI: give it a **JSON Schema** and a **PDF or image**, get **schema-valid JSON** on stdout via multimodal [xAI Grok](https://x.ai/) (through [PydanticAI](https://ai.pydantic.dev/)).
+Schema-bound OCR CLI: give it a **JSON Schema** and a **PDF or image**, get **schema-valid JSON** via multimodal [xAI Grok](https://x.ai/).
 
-Free-form or unschemaed success output is not allowed — the model result is validated against your schema before it is printed.
+The model result is validated against your schema before anything is written or printed. Free-form or unschemaed success output is not allowed.
 
 ## Requirements
 
 - Python **3.14+**
-- [uv](https://docs.astral.sh/uv/) (recommended for install and dev)
+- [uv](https://docs.astral.sh/uv/) (recommended)
 - An [xAI API key](https://console.x.ai/) (`XAI_API_KEY`)
 
 ## Install
 
+From GitHub (recommended):
+
 ```bash
-# Clone and enter the repo
+uv tool install git+https://github.com/kborovik/ocr-pony
+```
+
+From a local clone (editable):
+
+```bash
 git clone https://github.com/kborovik/ocr-pony.git
 cd ocr-pony
-
-# Install as a uv tool (puts `ocr-pony` on your PATH)
 make install
 # or: uv tool install --force --editable --from . ocr-pony
 ```
 
-For a local venv without a global tool install:
-
-```bash
-make sync
-uv run ocr-pony --help
-```
-
 ## Configuration
 
-Copy the example env file and set your API key:
+Set your API key (required for live extraction):
 
 ```bash
-cp .env.example .env
-# Edit .env — at minimum set XAI_API_KEY
 export XAI_API_KEY=your-key-here
 ```
 
+Optional: copy `.env.example` to `.env` for local defaults. The app reads these environment variables:
+
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `XAI_API_KEY` | Yes (live runs) | — | xAI API key for Grok |
+| `XAI_API_KEY` | Yes | — | xAI API key for Grok |
 | `OCR_PONY_LOG_DIR` | No | `.logs` | Local Logfire spans/logs directory |
 | `LOGFIRE_SEND_TO_LOGFIRE` | No | forced `false` | Cloud export is never used |
 | `LOGFIRE_TOKEN` | No | — | Not required (local-only observability) |
@@ -52,7 +50,7 @@ Observability uses [Logfire](https://pydantic.dev/logfire) **locally only** (no 
 
 ```bash
 ocr-pony --schema schema.json --file form.pdf
-ocr-pony --schema schema.json --file scan.png > out.json
+ocr-pony --schema schema.json --file scan.png
 ocr-pony --verbose --schema schema.json --file form.pdf
 ```
 
@@ -62,34 +60,40 @@ ocr-pony --verbose --schema schema.json --file form.pdf
 | --- | --- |
 | `--schema PATH` | **Required.** JSON Schema describing the extraction shape |
 | `--file PATH` | **Required.** Document path (PDF or image) |
-| `-v` / `--verbose` | Progress log lines on stdout, then trailing schema-valid JSON |
+| `-v` / `--verbose` | Extra debug detail on stdout (progress is always on) |
 | `--version` | Print version and exit |
 | `--help` | Help text and exit |
 
 Bare `ocr-pony` (no options) prints help and exits `0`.
 
-### Behavior
+### Supported documents
+
+| Extension | Media type |
+| --- | --- |
+| `.pdf` | PDF |
+| `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.tif`, `.tiff` | Images |
+
+### What happens on success
 
 1. Loads and validates the JSON Schema (`--schema`). Invalid or unreadable schema aborts **before** any model call.
-2. Loads the document (`--file`). Missing or unreadable files abort **before** any model call.
-3. Runs multimodal Grok 4.5 via PydanticAI with structured output bound to your schema.
-4. Validates the result against the schema and prints JSON to **stdout**.
+2. Loads the document (`--file`). Missing, empty, unreadable, or unsupported files abort **before** any model call.
+3. Runs multimodal Grok 4.5 with structured output bound to your schema.
+4. Validates the result against the schema.
+5. Writes schema-valid JSON beside the document as `<stem>.json` (overwrite OK).
+6. Prints detailed progress on stdout during the run, then trailing schema-valid JSON.
 
-**Default success:** detailed progress on stdout (including model-wait heartbeats and
-token usage / best-effort `cost_usd`), then trailing schema-valid JSON; also writes
-sibling `<stem>.json` beside `--file`.  
-**`--verbose`:** extra debug detail on stdout (in addition to progress).
+Progress stages always appear on stdout (schema load, document load, extract/model, model-wait heartbeats, token usage / best-effort `cost_usd`, validate, sibling write path). Use `--verbose` only when you want extra debug detail.
 
-Errors go to **stderr** with a non-zero exit code.
+Errors go to **stderr** with a non-zero exit code. Failures do **not** write a sibling JSON file.
 
 ### Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Success; schema-valid JSON on stdout |
+| `0` | Success; sibling `<stem>.json` written + progress + trailing JSON on stdout |
 | `1` | Other error |
 | `2` | Invalid or unreadable JSON Schema (`--schema`) |
-| `3` | Missing or unreadable document (`--file`) |
+| `3` | Missing, unreadable, empty, or unsupported document (`--file`) |
 | `4` | Missing config (e.g. `XAI_API_KEY`) |
 | `5` | Extraction or model failure |
 
@@ -111,21 +115,6 @@ Any draft JSON Schema that describes an object works. Minimal sketch:
 ```
 
 Field `description` values help the model fill fields correctly.
-
-## Development
-
-```bash
-make sync        # create .venv and install all deps (incl. dev)
-make check       # typecheck + lint + test
-make format      # ruff format
-make lint        # ruff check + format --check
-make typecheck   # basedpyright
-make test        # pytest
-make clean       # caches and build artifacts
-make uninstall   # remove the uv tool install
-```
-
-Stack: Click CLI, PydanticAI + xAI Grok, Logfire (local), Ruff, basedpyright, pytest. See `SPEC.md` for product invariants and task history.
 
 ## License
 
