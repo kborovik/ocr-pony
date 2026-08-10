@@ -2,5 +2,11 @@
 
 from __future__ import annotations
 
+from importlib.metadata import PackageNotFoundError, version
+
 __all__: list[str] = ["__version__"]
-__version__: str = "0.1.0"
+
+try:
+    __version__: str = version("ocr-pony")
+except PackageNotFoundError:  # pragma: no cover - only when not installed
+    __version__ = "0.0.0+unknown"
