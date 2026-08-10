@@ -20,7 +20,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 
 ## §I INTERFACES
 
-- cmd: `ocr-pony --schema <schema.json> --file <path>` → write schema-valid JSON sibling of path (`<stem>.json`) + detailed progress on stdout during execution + trailing schema-valid JSON; `--verbose` ? extra debug detail; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit (no sibling write on failure); `--help` epilog documents `OCR_PONY_LOG_DIR`, no-cloud Logfire, always detailed progress-on-stdout, default sibling JSON write
+- cmd: `ocr-pony --schema <schema.json> --file <path>` → write schema-valid JSON sibling of path (`<stem>.json`) + detailed progress on stdout during execution + trailing schema-valid JSON; `--verbose` ? extra debug detail; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit (no sibling write on failure); `--help` epilog documents `OCR_PONY_LOG_DIR`, no-cloud Logfire, always detailed progress-on-stdout, default sibling JSON write; cold paths `--help`/`--version`/bare ! import heavy deps (`pydantic_ai`, `logfire`, extract/document/schema/obs); heavy load only on OCR run path after flag parse
 - env: `XAI_API_KEY` ! set for live model calls; `OCR_PONY_LOG_DIR` ? local log/span dir (default `.logs`); `LOGFIRE_SEND_TO_LOGFIRE` forced false; `LOGFIRE_TOKEN` not required — all keys owned by `ocr_pony.config`
 - mod: `ocr_pony.config` — sole settings surface (env names, defaults, `DEFAULT_MODEL`); consumers import; no scattered `os.environ` keys outside config
 - files: `.env.example` documents every settings key w/ comments; `.env` stays gitignored
@@ -32,7 +32,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 V1: schema-bound-extract — given JSON Schema S + file F, stdout object ! validate against S; free-form or unschemaed success output forbidden
 V2: strict-types — every `.py` module strictly typed; lint + basedpyright ! pass under UV
 V3: pydantic-ai-agent — OCR path uses PydanticAI Agent + multimodal Grok 4.5; raw HTTP not primary surface
-V4: click-cli — Click owns public CLI; required opts `--schema` PATH + `--file` PATH (not positionals); bare invoke → help exit 0; `--version`/`--verbose` OK; always detailed progress on stdout during execution; `--verbose` ? extra debug detail; `--help` text agent-oriented (purpose, required opts, examples, env `XAI_API_KEY` + `OCR_PONY_LOG_DIR`, always detailed progress, exit codes, no-cloud Logfire, default write result JSON beside `--file`)
+V4: click-cli — Click owns public CLI; required opts `--schema` PATH + `--file` PATH (not positionals); bare invoke → help exit 0; `--version`/`--verbose` OK; always detailed progress on stdout during execution; `--verbose` ? extra debug detail; `--help` text agent-oriented (purpose, required opts, examples, env `XAI_API_KEY` + `OCR_PONY_LOG_DIR`, always detailed progress, exit codes, no-cloud Logfire, default write result JSON beside `--file`); cold paths `--help`/`--version`/bare ! import heavy deps (`pydantic_ai`, `logfire`, extract/document/schema/obs modules); heavy import only after flags parse on OCR run path
 V5: makefile-automation — all developer commands via Makefile targets; sole `scripts/` exception = `scripts/changelog` for release promote/check/notes
 V6: uv-toolchain — deps + venv + lint via UV; Python 3.14 pinned
 V7: json-stdout — success → write schema-valid JSON sibling of `--file` (`<path.stem>.json`, overwrite OK) AND emit detailed progress lines on stdout during execution then trailing schema-valid JSON; progress ! include stages schema load, document load (bytes/media), extract/model call, model wait heartbeats during long model call (elapsed Ns), model usage (input/output/total tokens + best-effort cost_usd), validate, sibling write path; trailing payload ! schema-valid JSON; errors → stderr + non-zero exit (no sibling write on failure)
@@ -81,6 +81,9 @@ T32|x|always emit detailed progress on stdout (schema, doc bytes/media, extract/
 T33|x|tests: default stdout has detailed progress + trailing schema-valid JSON; retire pure-JSON-only default asserts|V7,V10,V4
 T34|x|obs/cli: progress console always on (not gated by `--verbose`); `--verbose` ? extra debug only|V11,V7,V4
 T35|x|model wait heartbeats during extract (fill silent wait gap) + log token usage/cost_usd after model return|V7,V11,V3
+T37|.|red test: `--help`/`--version`/bare leave `pydantic_ai` + `logfire` unloaded|V4,V10
+T38|.|cli: defer import extract/document/schema/obs/logfire to OCR run path only|V4,V11,V3
+T39|.|green: cold-path asserts + existing help/version suite|V4,V10
 
 ## §B BUGS
 
