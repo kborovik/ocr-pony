@@ -1,4 +1,4 @@
-.PHONY: sync install uninstall format lint typecheck test run clean help
+.PHONY: sync install uninstall format lint typecheck test check run clean help
 
 UV ?= uv
 SCHEMA ?= data/corriganoil-idp-form.json
@@ -28,6 +28,8 @@ typecheck: ## basedpyright strict
 
 test: ## Pytest suite
 	$(UV) run pytest
+
+check: lint test ## Lint + test
 
 run: ## OCR extract: SCHEMA + FILE → JSON stdout
 	$(UV) run ocr-pony $(SCHEMA) $(FILE)
