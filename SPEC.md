@@ -71,7 +71,7 @@ T24|x|tests: default stdout pure JSON only; `--verbose` stdout has progress line
 T25|x|init `src/ocr_pony/config.py`: env names, defaults, DEFAULT_MODEL, resolve log dir + require API key|V12,I.env,I.mod
 T26|x|sweep extract/obs/cli (+ tests): import settings from config; drop local env/const duplicates|V12,V2,V10
 T27|x|add `.env.example` all keys + comments; `.env` remains gitignored|V12,I.files
-T28|.|tests: config defaults/env override; consumers use config; `.env.example` covers documented keys|V12,V10
+T28|x|tests: config defaults/env override; consumers use config; `.env.example` covers documented keys|V12,V10
 
 ## §B BUGS
 
