@@ -20,7 +20,7 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 
 ## §I INTERFACES
 
-- cmd: `ocr-pony --schema <schema.json> --file <path>` → stdout JSON matching schema; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit; `--help` epilog documents `OCR_PONY_LOG_DIR` + no-cloud Logfire posture
+- cmd: `ocr-pony --schema <schema.json> --file <path>` → stdout schema-valid JSON (default pure JSON only); `--verbose` → progress log lines on stdout during execution then trailing schema-valid JSON; bare `ocr-pony` → help exit 0; errors → stderr + non-zero exit; `--help` epilog documents `OCR_PONY_LOG_DIR`, no-cloud Logfire, verbose progress-on-stdout
 - env: `XAI_API_KEY` ! set for live model calls; `OCR_PONY_LOG_DIR` ? local log/span dir (default `.logs`); `LOGFIRE_SEND_TO_LOGFIRE` forced false; `LOGFIRE_TOKEN` not required
 - pkg: UV `pyproject.toml`, console script `ocr-pony`, requires-python `>=3.14`, deps `click` + `logfire`
 - make: targets `sync` | `install` | `uninstall` | `format` | `lint` | `typecheck` | `test` | `check` | `clean` (inline recipes only; `install` → `uv tool install --force --editable --from . ocr-pony`; `format` → `uv run ruff format src tests`; `lint` → `ruff check` + `ruff format --check`; `typecheck` → `uv run basedpyright src`; `test` → `uv run pytest`; `check` → `lint` + `test`)
@@ -30,14 +30,14 @@ CLI `ocr-pony`: schema-bound OCR extract — JSON Schema + document file → sch
 V1: schema-bound-extract — given JSON Schema S + file F, stdout object ! validate against S; free-form or unschemaed success output forbidden
 V2: strict-types — every `.py` module strictly typed; lint + basedpyright ! pass under UV
 V3: pydantic-ai-agent — OCR path uses PydanticAI Agent + multimodal Grok 4.5; raw HTTP not primary surface
-V4: click-cli — Click owns public CLI; required opts `--schema` PATH + `--file` PATH (not positionals); bare invoke → help exit 0; `--version`/`--verbose` OK; `--help` text agent-oriented (purpose, required opts, examples, env `XAI_API_KEY` + `OCR_PONY_LOG_DIR`, exit codes, no-cloud Logfire)
+V4: click-cli — Click owns public CLI; required opts `--schema` PATH + `--file` PATH (not positionals); bare invoke → help exit 0; `--version`/`--verbose` OK; `--verbose` → progress logs on stdout during execution; `--help` text agent-oriented (purpose, required opts, examples, env `XAI_API_KEY` + `OCR_PONY_LOG_DIR`, verbose progress, exit codes, no-cloud Logfire)
 V5: makefile-automation — all developer commands via Makefile targets; no `scripts/` directory
 V6: uv-toolchain — deps + venv + lint via UV; Python 3.14 pinned
-V7: json-stdout — success → valid JSON on stdout only; errors → stderr + non-zero exit
+V7: json-stdout — default success → valid JSON on stdout only (no progress lines); `--verbose` → progress log lines on stdout during execution, trailing payload ! schema-valid JSON; errors → stderr + non-zero exit
 V8: schema-precheck — `--schema` path is JSON Schema file; invalid or unreadable → bail before model call
 V9: file-precheck — `--file` path is readable document (PDF/image); missing path → bail before model call
 V10: tdd — behavior change ! precede failing Python test; suite under `tests/`; `make test` ! green (pytest via UV)
-V11: logfire-local-obs — instrument w/ Logfire SDK; `send_to_logfire=False` (no Logfire cloud); spans/logs → local dir only (`OCR_PONY_LOG_DIR`, default `.logs`); `LOGFIRE_TOKEN` not required; console export ! write stdout on success path (preserve §V.7); `logfire.instrument_pydantic_ai()` + spans/logs on CLI + extract paths; `.logs/` gitignored
+V11: logfire-local-obs — instrument w/ Logfire SDK; `send_to_logfire=False` (no Logfire cloud); spans/logs → local dir only (`OCR_PONY_LOG_DIR`, default `.logs`); `LOGFIRE_TOKEN` not required; progress/console on stdout only under `--verbose` (default quiet preserves pure JSON); `logfire.instrument_pydantic_ai()` + spans/logs on CLI + extract paths; `.logs/` gitignored
 
 ## §T TASKS
 
@@ -59,10 +59,12 @@ T15|x|add click dep; swap CLI argparse→Click `--schema`/`--file`; bare invoke 
 T16|x|agent-oriented `--help` (purpose, required opts, examples, env, exit codes)|V4,I.cmd
 T17|x|Makefile `run` flag form; tests: bare help + required flags + prechecks via opts|V4,V5,V8,V9,V10,I.cmd,I.make
 T18|.|add `logfire` dep via UV; pin in `pyproject.toml`|V11,I.pkg
-T19|.|configure logfire local-only: `send_to_logfire=False`, export spans/logs to `OCR_PONY_LOG_DIR` (default `.logs`), create dir; console not on stdout success path|V11,V7,I.env
+T19|.|configure logfire local-only: `send_to_logfire=False`, export spans/logs to `OCR_PONY_LOG_DIR` (default `.logs`), create dir; progress/console stdout only under `--verbose`|V11,V7,I.env
 T20|.|instrument `pydantic_ai` + CLI/extract spans; `force_flush` on process exit|V11,V3
-T21|.|tests: local dir receives logs/spans; no cloud send; success stdout remains pure JSON only|V11,V7,V10
-T22|.|`--help` epilog: log dir env + no-cloud; gitignore `.logs/`|V11,V4,I.cmd
+T21|.|tests: local dir receives logs/spans; no cloud send; default stdout pure JSON; `--verbose` allows progress lines|V11,V7,V10
+T22|.|`--help` epilog: log dir env + no-cloud + verbose progress-on-stdout; gitignore `.logs/`|V11,V4,I.cmd
+T23|.|emit progress log messages at key stages (schema load, document load, extract start/end) on stdout when `--verbose`|V7,V4,V11
+T24|.|tests: default stdout pure JSON only; `--verbose` stdout has progress lines + trailing schema-valid JSON|V7,V10,V4
 
 ## §B BUGS
 
