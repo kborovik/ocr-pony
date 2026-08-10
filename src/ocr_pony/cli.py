@@ -65,6 +65,7 @@ Exit codes:
   1  Other error
 """
 
+
 def sibling_json_path(file_path: Path) -> Path:
     """Return ``<stem>.json`` beside the document (V7, I.cmd)."""
     return file_path.with_suffix(".json")
@@ -163,7 +164,7 @@ def main(
 
     Required options: --schema PATH, --file PATH.
     Bare invoke (no options) prints this help and exits 0.
-    """    # V4: bare invoke → help exit 0 (Click 8.4 no_args_is_help exits 2).
+    """  # V4: bare invoke → help exit 0 (Click 8.4 no_args_is_help exits 2).
     if schema_path is None and file_path is None:
         click.echo(ctx.get_help())
         ctx.exit(0)

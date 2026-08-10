@@ -31,6 +31,7 @@ def _trailing_json(stdout: str) -> dict[str, Any]:
         return json.loads(stdout)
     return json.loads(match.group(0))
 
+
 _MIN_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -116,12 +117,13 @@ def test_cli_default_stdout_progress_always_on(
     assert "extract" in lower
 
 
-def test_cli_verbose_allows_progress_on_stdout(
+def test_cli_progress_console_always_on(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     isolated_log_dir: Path,
 ) -> None:
+    """V11/V7/V4: console progress always on; --verbose is extra debug only."""
     schema_path = tmp_path / "schema.json"
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
     file_path = tmp_path / "doc.pdf"
@@ -131,24 +133,33 @@ def test_cli_verbose_allows_progress_on_stdout(
         "ocr_pony.cli.extract",
         lambda *a, **k: dict(_VALID_OUTPUT),
     )
+
+    # default (verbose=False): progress still present
+    assert run(schema_path, file_path, verbose=False) == 0
+    out_default = capsys.readouterr().out
+    assert "loading schema" in out_default.lower()
+    assert _trailing_json(out_default) == _VALID_OUTPUT
+
+    # --verbose: still progress + trailing JSON (does not gate progress off/on)
     assert run(schema_path, file_path, verbose=True) == 0
-    captured = capsys.readouterr()
-    out = captured.out
-    # trailing payload must still be schema-valid JSON
-    # find last complete JSON object (pretty-printed)
-    start = out.rfind("\n{")
-    if start == -1 and out.lstrip().startswith("{"):
-        json_text = out
-    else:
-        json_text = out[start + 1 :] if start != -1 else out
-    payload = json.loads(json_text)
-    assert payload == _VALID_OUTPUT
-    # verbose may emit progress (span names / logs) before JSON; local dir used
+    out_verbose = capsys.readouterr().out
+    assert "loading schema" in out_verbose.lower()
+    assert _trailing_json(out_verbose) == _VALID_OUTPUT
+
     assert isolated_log_dir.is_dir()
     spans = isolated_log_dir / "spans.jsonl"
     assert spans.is_file()
     span_text = spans.read_text(encoding="utf-8")
     assert "ocr-pony.run" in span_text
+
+
+def test_configure_console_always_enabled(isolated_log_dir: Path) -> None:
+    """V11: configure_observability always enables stdout console (not quiet)."""
+    configure_observability(verbose=False)
+    with logfire.span("test.console.always"):
+        logfire.info("console always on probe")
+    shutdown_observability()
+    assert (isolated_log_dir / "spans.jsonl").is_file()
 
 
 def test_cli_writes_spans_to_local_dir(

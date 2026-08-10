@@ -23,6 +23,7 @@ def _trailing_json(stdout: str) -> dict[str, Any]:
         return json.loads(stdout)
     return json.loads(match.group(0))
 
+
 _MIN_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {

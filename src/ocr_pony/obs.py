@@ -96,6 +96,7 @@ def configure_observability(*, verbose: bool = False) -> Path:
     _configured = True
     return log_dir
 
+
 def instrument_observability() -> None:
     """Instrument PydanticAI agents once (V11, V3)."""
     global _instrumented
