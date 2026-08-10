@@ -1,4 +1,4 @@
-.PHONY: sync install uninstall lint typecheck run clean help
+.PHONY: sync install uninstall lint typecheck test run clean help
 
 UV ?= uv
 SCHEMA ?= data/corriganoil-idp-form.json
@@ -17,15 +17,18 @@ uninstall: ## Remove ocr-pony uv tool install
 	$(UV) tool uninstall ocr-pony
 
 lint: ## Ruff check + format check
-	$(UV) run ruff check src
-	$(UV) run ruff format --check src
+	$(UV) run ruff check src tests
+	$(UV) run ruff format --check src tests
 
 typecheck: ## basedpyright strict
 	$(UV) run basedpyright src
+
+test: ## Pytest suite
+	$(UV) run pytest
 
 run: ## OCR extract: SCHEMA + FILE → JSON stdout
 	$(UV) run ocr-pony $(SCHEMA) $(FILE)
 
 clean: ## Drop caches and build artifacts (keep .venv)
 	rm -rf dist build .ruff_cache .mypy_cache .pytest_cache
-	find src -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+	find src tests -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

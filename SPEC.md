@@ -49,7 +49,7 @@ T7|x|wire XAI_API_KEY + readable-file precheck|V9,I.env
 T8|.|smoke: `make run` on data/corriganoil-idp-form.{json,pdf}|V1,I.cmd
 T9|x|typecheck + lint green under UV|V2,V6
 T10|x|swap typecheck to basedpyright: dep, config, Makefile typecheck, green|V2,V6,I.make
-T11|.|add pytest + tests/ layout + Makefile test target; `make test` green|V10,V5,V6,I.make
+T11|x|add pytest + tests/ layout + Makefile test target; `make test` green|V10,V5,V6,I.make
 T12|.|Python tests: schema/document/CLI prechecks (invalid schema, missing file, --help)|V8,V9,V4,V10
 T13|.|Python tests: extract path w/ TestModel or mock (no live XAI); schema-valid stdout|V1,V3,V7,V10
 T14|.|Makefile format: `uv run ruff format` on src (+ tests); wire help|V5,V6,I.make
