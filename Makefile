@@ -20,8 +20,8 @@ lint: ## Ruff check + format check
 	$(UV) run ruff check src
 	$(UV) run ruff format --check src
 
-typecheck: ## Pyright strict
-	$(UV) run pyright src
+typecheck: ## basedpyright strict
+	$(UV) run basedpyright src
 
 run: ## OCR extract: SCHEMA + FILE → JSON stdout
 	$(UV) run ocr-pony $(SCHEMA) $(FILE)
