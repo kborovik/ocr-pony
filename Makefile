@@ -5,9 +5,12 @@ SCHEMA ?= data/corriganoil-idp-form.json
 FILE ?= data/corriganoil-idp-form.pdf
 
 help: ## Show targets
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_.-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-12s %s\n", $$1, $$2}'
 
-sync: ## Install deps into .venv via UV
+.venv: ## Create Python virtualenv if missing
+	$(UV) venv
+
+sync: .venv ## Install deps into .venv via UV
 	$(UV) sync --all-groups
 
 install: ## Install ocr-pony on PATH via uv tool (editable)
@@ -16,22 +19,22 @@ install: ## Install ocr-pony on PATH via uv tool (editable)
 uninstall: ## Remove ocr-pony uv tool install
 	$(UV) tool uninstall ocr-pony
 
-format: ## Ruff format src + tests
+format: .venv ## Ruff format src + tests
 	$(UV) run ruff format src tests
 
-lint: ## Ruff check + format check
+lint: .venv ## Ruff check + format check
 	$(UV) run ruff check src tests
 	$(UV) run ruff format --check src tests
 
-typecheck: ## basedpyright strict
+typecheck: .venv ## basedpyright strict
 	$(UV) run basedpyright src
 
-test: ## Pytest suite
+test: .venv ## Pytest suite
 	$(UV) run pytest
 
 check: lint test ## Lint + test
 
-run: ## OCR extract: SCHEMA + FILE → JSON stdout
+run: .venv ## OCR extract: SCHEMA + FILE → JSON stdout
 	$(UV) run ocr-pony $(SCHEMA) $(FILE)
 
 clean: ## Drop caches and build artifacts (keep .venv)

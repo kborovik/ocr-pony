@@ -92,6 +92,35 @@ def test_main_missing_file_via_opts(runner: CliRunner, tmp_path: Path) -> None:
     assert result.output or result.stderr
 
 
+def test_main_invalid_schema_via_opts(runner: CliRunner, tmp_path: Path) -> None:
+    schema = tmp_path / "bad.json"
+    schema.write_text("{", encoding="utf-8")
+    doc = tmp_path / "doc.pdf"
+    doc.write_bytes(b"%PDF-1.4")
+    result = runner.invoke(
+        main,
+        ["--schema", str(schema), "--file", str(doc)],
+    )
+    assert result.exit_code == 2
+    combined = (result.output + (result.stderr or "")).lower()
+    assert "json" in combined or "schema" in combined
+
+
+def test_makefile_run_uses_flag_form() -> None:
+    """V5/I.make: make run passes --schema and --file (not positionals)."""
+    text = Path("Makefile").read_text(encoding="utf-8")
+    assert "--schema $(SCHEMA)" in text
+    assert "--file $(FILE)" in text
+    # recipe line only (not install/help mentions of the binary name)
+    recipe_lines = [
+        line for line in text.splitlines() if "run ocr-pony" in line or "\tocr-pony" in line
+    ]
+    assert recipe_lines, "expected make run recipe invoking ocr-pony"
+    for line in recipe_lines:
+        assert "--schema" in line
+        assert "--file" in line
+
+
 def test_schema_error_exit_code() -> None:
     err = SchemaError("boom")
     assert err.exit_code == 2
