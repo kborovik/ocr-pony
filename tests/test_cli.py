@@ -194,12 +194,12 @@ def test_default_stdout_has_progress_and_trailing_json(
     assert "loading" in out[:json_start].lower()
 
 
-def test_verbose_stdout_has_progress_and_trailing_json(
+def test_verbose_still_has_progress_and_trailing_json(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """V7/V4: --verbose → progress lines on stdout + trailing schema-valid JSON."""
+    """V7/V4: --verbose keeps progress + trailing JSON (verbose = extra debug only)."""
     monkeypatch.setenv(ENV_LOG_DIR, str(tmp_path / "logs"))
     schema_path = tmp_path / "schema.json"
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
@@ -210,17 +210,14 @@ def test_verbose_stdout_has_progress_and_trailing_json(
     assert run(schema_path, file_path, verbose=True) == 0
     out = capsys.readouterr().out
 
-    # progress at key stages (T23)
     lower = out.lower()
     assert "loading schema" in lower
     assert "loading document" in lower
     assert "extract start" in lower
     assert "extract end" in lower
 
-    # trailing payload is schema-valid JSON (not the whole stream)
     payload = _trailing_json(out)
     assert payload == _VALID_OUTPUT
-    # progress precedes JSON
     json_start = out.rfind("{")
     assert json_start > 0
     assert "loading" in out[:json_start].lower()
@@ -312,12 +309,12 @@ def test_failure_leaves_no_new_sibling(
     _ = capsys.readouterr()
 
 
-def test_success_progress_present_with_verbose(
+def test_success_progress_always_present(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """V7: success path emits progress lines (sibling write does not suppress them)."""
+    """V7: success path always emits progress (not gated by --verbose)."""
     monkeypatch.setenv(ENV_LOG_DIR, str(tmp_path / "logs"))
     schema_path = tmp_path / "schema.json"
     schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
@@ -325,9 +322,43 @@ def test_success_progress_present_with_verbose(
     file_path.write_bytes(b"%PDF-1.4")
     monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
 
-    assert run(schema_path, file_path, verbose=True) == 0
+    assert run(schema_path, file_path, verbose=False) == 0
     out = capsys.readouterr().out.lower()
     assert "loading schema" in out
     assert "loading document" in out
     assert "extract start" in out or "extract end" in out
     assert "sibling" in out or "wrote" in out or file_path.with_suffix(".json").is_file()
+
+
+def test_default_stdout_detailed_stages(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """V7/V10: default stdout includes all detailed stages + trailing JSON."""
+    monkeypatch.setenv(ENV_LOG_DIR, str(tmp_path / "logs"))
+    schema_path = tmp_path / "schema.json"
+    schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
+    file_path = tmp_path / "doc.pdf"
+    # multi-byte payload so "bytes=" progress is meaningful
+    file_path.write_bytes(b"%PDF-1.4" + b"\x00" * 100)
+
+    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    assert run(schema_path, file_path, verbose=False) == 0
+    out = capsys.readouterr().out
+    lower = out.lower()
+
+    # stages: schema load, document load (bytes/media), extract/model, validate, sibling write
+    assert "loading schema" in lower
+    assert "loading document" in lower
+    assert "application/pdf" in lower or "media_type" in lower
+    assert "bytes" in lower
+    assert "extract start" in lower
+    assert "extract end" in lower
+    assert "validate" in lower
+    assert "sibling" in lower or "wrote" in lower
+
+    payload = _trailing_json(out)
+    assert payload == _VALID_OUTPUT
+    # progress precedes trailing JSON
+    assert out.rfind("{") > 0
