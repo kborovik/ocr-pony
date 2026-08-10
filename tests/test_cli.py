@@ -6,34 +6,39 @@ import json
 from pathlib import Path
 
 import pytest
+from click.testing import CliRunner
 
-from ocr_pony.cli import build_parser, main, run
+from ocr_pony.cli import main, run
 from ocr_pony.errors import DocumentError, SchemaError
 
 
-def test_help_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
-    parser = build_parser()
-    with pytest.raises(SystemExit) as exc_info:
-        parser.parse_args(["--help"])
-    assert exc_info.value.code == 0
-    # argparse help goes to stdout
-    out = capsys.readouterr().out
-    assert "schema" in out.lower() or "usage" in out.lower()
+@pytest.fixture
+def runner() -> CliRunner:
+    return CliRunner()
 
 
-def test_main_help(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit) as exc_info:
-        main(["--help"])
-    assert exc_info.value.code == 0
-    out = capsys.readouterr().out
-    assert "ocr-pony" in out
+def test_bare_invoke_shows_help_exit_zero(runner: CliRunner) -> None:
+    result = runner.invoke(main, [])
+    assert result.exit_code == 0
+    out = result.output.lower()
+    assert "usage" in out or "schema" in out
+    assert "--schema" in result.output
+    assert "--file" in result.output
 
 
-def test_two_positional_args_required() -> None:
-    parser = build_parser()
-    with pytest.raises(SystemExit) as exc_info:
-        parser.parse_args([])
-    assert exc_info.value.code == 2
+def test_help_flag_exits_zero(runner: CliRunner) -> None:
+    result = runner.invoke(main, ["--help"])
+    assert result.exit_code == 0
+    assert "ocr-pony" in result.output
+    assert "--schema" in result.output
+    assert "--file" in result.output
+
+
+def test_missing_required_flags_exit_nonzero(runner: CliRunner) -> None:
+    result = runner.invoke(main, ["--schema", "s.json"])
+    assert result.exit_code != 0
+    result = runner.invoke(main, ["--file", "f.pdf"])
+    assert result.exit_code != 0
 
 
 def test_run_invalid_schema_before_model(
@@ -62,13 +67,15 @@ def test_run_missing_file_before_model(tmp_path: Path, capsys: pytest.CaptureFix
     assert "not found" in err.lower() or "document" in err.lower()
 
 
-def test_main_missing_file_exit(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_missing_file_via_opts(runner: CliRunner, tmp_path: Path) -> None:
     schema = tmp_path / "ok.json"
     schema.write_text(json.dumps({"type": "object"}), encoding="utf-8")
-    with pytest.raises(SystemExit) as exc_info:
-        main([str(schema), str(tmp_path / "no.pdf")])
-    assert exc_info.value.code == 3
-    assert capsys.readouterr().err
+    result = runner.invoke(
+        main,
+        ["--schema", str(schema), "--file", str(tmp_path / "no.pdf")],
+    )
+    assert result.exit_code == 3
+    assert result.output or result.stderr
 
 
 def test_schema_error_exit_code() -> None:

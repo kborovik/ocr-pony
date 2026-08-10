@@ -997,6 +997,7 @@ name = "ocr-pony"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "click" },
     { name = "jsonschema" },
     { name = "pydantic-ai", extra = ["xai"] },
 ]
@@ -1010,6 +1011,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "click", specifier = ">=8.3.1" },
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "pydantic-ai", extras = ["xai"], specifier = ">=2.27.0" },
 ]
