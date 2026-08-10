@@ -31,7 +31,7 @@ _HELP_EPILOG = f"""\
 \b
 Examples:
   ocr-pony --schema schema.json --file form.pdf
-  ocr-pony --schema schema.json --file scan.png > out.json
+  ocr-pony --schema schema.json --file scan.png
   ocr-pony --verbose --schema schema.json --file form.pdf
 
 \b
@@ -42,21 +42,28 @@ Environment:
   {ENV_LOGFIRE_TOKEN}        Not required (local-only observability).
 
 \b
+Output:
+  Success always writes schema-valid JSON beside --file as <stem>.json
+  (overwrite OK) and prints detailed progress on stdout during execution,
+  then trailing schema-valid JSON. Errors print to stderr and do not write
+  a sibling JSON file.
+
+\b
 Observability:
   Spans and logs export to {ENV_LOG_DIR} only (no Logfire cloud).
-  Default success: schema-valid JSON on stdout only (quiet).
-  --verbose: progress log lines on stdout during execution, then trailing schema-valid JSON.
+  Detailed progress stages always print on stdout (schema load, document
+  load, extract/model, validate, sibling write path).
+  --verbose: extra debug detail on stdout (in addition to progress).
 
 \b
 Exit codes:
-  0  Success; schema-valid JSON on stdout (progress lines only with --verbose)
+  0  Success; sibling <stem>.json written + progress + trailing JSON on stdout
   2  Invalid or unreadable JSON Schema (--schema)
   3  Missing or unreadable document (--file)
   4  Missing config (e.g. {ENV_XAI_API_KEY})
   5  Extraction or model failure
   1  Other error
 """
-
 
 def sibling_json_path(file_path: Path) -> Path:
     """Return ``<stem>.json`` beside the document (V7, I.cmd)."""
@@ -130,7 +137,7 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
     "--verbose",
     is_flag=True,
     default=False,
-    help="Print progress log lines to stdout during execution (trailing JSON still schema-valid).",
+    help="Extra debug detail on stdout (detailed progress is always on).",
 )
 @click.pass_context
 def main(
@@ -141,14 +148,15 @@ def main(
 ) -> None:
     """Schema-bound OCR extract via JSON Schema + xAI Grok (PydanticAI).
 
-    Purpose: given a JSON Schema and a PDF/image document, emit
-    schema-valid JSON on stdout using multimodal Grok 4.5 via PydanticAI.
-    Free-form or unschemaed success output is forbidden.
+    Purpose: given a JSON Schema and a PDF/image document, write
+    schema-valid JSON beside the document (<stem>.json) and emit
+    detailed progress plus trailing schema-valid JSON on stdout via
+    multimodal Grok 4.5 (PydanticAI). Free-form or unschemaed success
+    output is forbidden.
 
     Required options: --schema PATH, --file PATH.
     Bare invoke (no options) prints this help and exits 0.
-    """
-    # V4: bare invoke → help exit 0 (Click 8.4 no_args_is_help exits 2).
+    """    # V4: bare invoke → help exit 0 (Click 8.4 no_args_is_help exits 2).
     if schema_path is None and file_path is None:
         click.echo(ctx.get_help())
         ctx.exit(0)

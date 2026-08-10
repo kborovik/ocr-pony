@@ -85,6 +85,17 @@ def test_help_documents_logfire_local_and_verbose(runner: CliRunner) -> None:
     assert "progress" in out.lower() or "stdout" in out.lower()
 
 
+def test_help_documents_sibling_write_and_always_progress(runner: CliRunner) -> None:
+    """V4/V7: --help documents default sibling <stem>.json write + always progress."""
+    result = runner.invoke(main, ["--help"])
+    assert result.exit_code == 0
+    out = result.output.lower()
+    assert "stem" in out or "sibling" in out or ".json" in out
+    assert "beside" in out or "write" in out or "writes" in out
+    assert "progress" in out
+    assert "always" in out or "detailed progress" in out
+
+
 def test_missing_required_flags_exit_nonzero(runner: CliRunner) -> None:
     result = runner.invoke(main, ["--schema", "s.json"])
     assert result.exit_code != 0
