@@ -25,14 +25,24 @@ _HELP_EPILOG = """\
 Examples:
   ocr-pony --schema schema.json --file form.pdf
   ocr-pony --schema schema.json --file scan.png > out.json
+  ocr-pony --verbose --schema schema.json --file form.pdf
 
 \b
 Environment:
-  XAI_API_KEY  Required for live model calls (xAI Grok).
+  XAI_API_KEY          Required for live model calls (xAI Grok).
+  OCR_PONY_LOG_DIR     Local Logfire spans/logs directory (default: .logs).
+  LOGFIRE_SEND_TO_LOGFIRE  Forced false; Logfire cloud is never used.
+  LOGFIRE_TOKEN        Not required (local-only observability).
+
+\b
+Observability:
+  Spans and logs export to OCR_PONY_LOG_DIR only (no Logfire cloud).
+  Default success: schema-valid JSON on stdout only (quiet).
+  --verbose: progress log lines on stdout during execution, then trailing schema-valid JSON.
 
 \b
 Exit codes:
-  0  Success; schema-valid JSON on stdout only
+  0  Success; schema-valid JSON on stdout (progress lines only with --verbose)
   2  Invalid or unreadable JSON Schema (--schema)
   3  Missing or unreadable document (--file)
   4  Missing config (e.g. XAI_API_KEY)
