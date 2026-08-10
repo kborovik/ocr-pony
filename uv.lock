@@ -999,6 +999,7 @@ source = { editable = "." }
 dependencies = [
     { name = "click" },
     { name = "jsonschema" },
+    { name = "logfire" },
     { name = "pydantic-ai", extra = ["xai"] },
 ]
 
@@ -1013,6 +1014,7 @@ dev = [
 requires-dist = [
     { name = "click", specifier = ">=8.3.1" },
     { name = "jsonschema", specifier = ">=4.26.0" },
+    { name = "logfire", specifier = ">=4.40.0" },
     { name = "pydantic-ai", extras = ["xai"], specifier = ">=2.27.0" },
 ]
 

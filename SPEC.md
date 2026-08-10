@@ -58,7 +58,7 @@ T14|x|Makefile format: `uv run ruff format` on src (+ tests); wire help|V5,V6,I.
 T15|x|add click dep; swap CLI argparse→Click `--schema`/`--file`; bare invoke → help|V4,I.cmd,I.pkg
 T16|x|agent-oriented `--help` (purpose, required opts, examples, env, exit codes)|V4,I.cmd
 T17|x|Makefile `run` flag form; tests: bare help + required flags + prechecks via opts|V4,V5,V8,V9,V10,I.cmd,I.make
-T18|.|add `logfire` dep via UV; pin in `pyproject.toml`|V11,I.pkg
+T18|x|add `logfire` dep via UV; pin in `pyproject.toml`|V11,I.pkg
 T19|.|configure logfire local-only: `send_to_logfire=False`, export spans/logs to `OCR_PONY_LOG_DIR` (default `.logs`), create dir; progress/console stdout only under `--verbose`|V11,V7,I.env
 T20|.|instrument `pydantic_ai` + CLI/extract spans; `force_flush` on process exit|V11,V3
 T21|.|tests: local dir receives logs/spans; no cloud send; default stdout pure JSON; `--verbose` allows progress lines|V11,V7,V10
