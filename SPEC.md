@@ -73,7 +73,7 @@ T26|x|sweep extract/obs/cli (+ tests): import settings from config; drop local e
 T27|x|add `.env.example` all keys + comments; `.env` remains gitignored|V12,I.files
 T28|x|tests: config defaults/env override; consumers use config; `.env.example` covers documented keys|V12,V10
 T29|x|default success: write schema-valid JSON sibling of `--file` (`<stem>.json`); keep trailing stdout JSON|V7,I.cmd
-T30|.|tests: success writes sibling JSON matching trailing stdout JSON; failure leaves no new sibling; progress always present|V7,V10
+T30|x|tests: success writes sibling JSON matching trailing stdout JSON; failure leaves no new sibling; progress always present|V7,V10
 T31|.|`--help`/epilog: document default sibling write path + always detailed progress|V4,V7,I.cmd
 T32|.|always emit detailed progress on stdout (schema, doc bytes/media, extract/model, validate, sibling write); trailing JSON|V7,V4,V11
 T33|.|tests: default stdout has detailed progress + trailing schema-valid JSON; retire pure-JSON-only default asserts|V7,V10,V4

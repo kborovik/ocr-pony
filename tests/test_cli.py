@@ -231,3 +231,87 @@ def test_verbose_flag_via_cli(
     assert "loading schema" in result.output.lower()
     payload = _trailing_json(result.output)
     assert payload == _VALID_OUTPUT
+
+
+def test_success_writes_sibling_json_matching_stdout(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """V7: success writes <stem>.json beside --file matching trailing stdout JSON."""
+    monkeypatch.setenv(ENV_LOG_DIR, str(tmp_path / "logs"))
+    schema_path = tmp_path / "schema.json"
+    schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
+    file_path = tmp_path / "doc.pdf"
+    file_path.write_bytes(b"%PDF-1.4")
+    sibling = file_path.with_suffix(".json")
+    assert not sibling.exists()
+
+    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+    assert run(schema_path, file_path, verbose=True) == 0
+    out = capsys.readouterr().out
+    trailing = _trailing_json(out)
+    assert trailing == _VALID_OUTPUT
+
+    assert sibling.is_file()
+    sibling_payload = json.loads(sibling.read_text(encoding="utf-8"))
+    assert sibling_payload == trailing == _VALID_OUTPUT
+
+
+def test_failure_leaves_no_new_sibling(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """V7: errors → no sibling write (invalid schema / missing file / extract fail)."""
+    monkeypatch.setenv(ENV_LOG_DIR, str(tmp_path / "logs"))
+
+    # invalid schema
+    bad_schema = tmp_path / "bad.json"
+    bad_schema.write_text("{", encoding="utf-8")
+    doc = tmp_path / "a.pdf"
+    doc.write_bytes(b"%PDF-1.4")
+    assert run(bad_schema, doc) == 2
+    assert not doc.with_suffix(".json").exists()
+
+    # missing file
+    ok_schema = tmp_path / "ok.json"
+    ok_schema.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
+    missing = tmp_path / "gone.pdf"
+    assert run(ok_schema, missing) == 3
+    assert not missing.with_suffix(".json").exists()
+
+    # extract failure (OcrPonyError path)
+    from ocr_pony.errors import ExtractError
+
+    doc2 = tmp_path / "b.pdf"
+    doc2.write_bytes(b"%PDF-1.4")
+
+    def _boom(*a: object, **k: object) -> dict[str, Any]:
+        raise ExtractError("model failed")
+
+    monkeypatch.setattr("ocr_pony.cli.extract", _boom)
+    assert run(ok_schema, doc2) == 5
+    assert not doc2.with_suffix(".json").exists()
+    _ = capsys.readouterr()
+
+
+def test_success_progress_present_with_verbose(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """V7: success path emits progress lines (sibling write does not suppress them)."""
+    monkeypatch.setenv(ENV_LOG_DIR, str(tmp_path / "logs"))
+    schema_path = tmp_path / "schema.json"
+    schema_path.write_text(json.dumps(_MIN_SCHEMA), encoding="utf-8")
+    file_path = tmp_path / "doc.pdf"
+    file_path.write_bytes(b"%PDF-1.4")
+    monkeypatch.setattr("ocr_pony.cli.extract", lambda *a, **k: dict(_VALID_OUTPUT))
+
+    assert run(schema_path, file_path, verbose=True) == 0
+    out = capsys.readouterr().out.lower()
+    assert "loading schema" in out
+    assert "loading document" in out
+    assert "extract start" in out or "extract end" in out
+    assert "sibling" in out or "wrote" in out or file_path.with_suffix(".json").is_file()
