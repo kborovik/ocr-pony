@@ -63,7 +63,7 @@ T19|x|configure logfire local-only: `send_to_logfire=False`, export spans/logs t
 T20|x|instrument `pydantic_ai` + CLI/extract spans; `force_flush` on process exit|V11,V3
 T21|x|tests: local dir receives logs/spans; no cloud send; default stdout pure JSON; `--verbose` allows progress lines|V11,V7,V10
 T22|x|`--help` epilog: log dir env + no-cloud + verbose progress-on-stdout; gitignore `.logs/`|V11,V4,I.cmd
-T23|.|emit progress log messages at key stages (schema load, document load, extract start/end) on stdout when `--verbose`|V7,V4,V11
+T23|x|emit progress log messages at key stages (schema load, document load, extract start/end) on stdout when `--verbose`|V7,V4,V11
 T24|.|tests: default stdout pure JSON only; `--verbose` stdout has progress lines + trailing schema-valid JSON|V7,V10,V4
 
 ## §B BUGS

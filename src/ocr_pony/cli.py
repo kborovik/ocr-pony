@@ -61,9 +61,17 @@ def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
             schema_path=str(schema_path),
             file_path=str(file_path),
         ):
+            logfire.info("loading schema {path}", path=str(schema_path))
             schema = load_schema(schema_path)
+            logfire.info("loading document {path}", path=str(file_path))
             data, media_type = load_document(file_path)
+            logfire.info(
+                "extract start media_type={media_type} bytes={nbytes}",
+                media_type=media_type,
+                nbytes=len(data),
+            )
             result = extract(schema, data, media_type)
+            logfire.info("extract end fields={nfields}", nfields=len(result))
     except OcrPonyError as exc:
         print(exc.message, file=sys.stderr)
         return exc.exit_code
