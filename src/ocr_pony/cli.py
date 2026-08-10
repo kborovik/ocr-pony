@@ -1,4 +1,9 @@
-"""CLI entry point for ocr-pony."""
+"""CLI entry point for ocr-pony.
+
+Cold paths (``--help`` / ``--version`` / bare) must not import heavy deps
+(``pydantic_ai``, ``logfire``, or extract/document/schema/obs). Those load
+only on the OCR run path after flags parse (V4).
+"""
 
 from __future__ import annotations
 
@@ -7,7 +12,6 @@ import sys
 from pathlib import Path
 
 import click
-import logfire
 
 from ocr_pony import __version__
 from ocr_pony.config import (
@@ -17,15 +21,7 @@ from ocr_pony.config import (
     ENV_SEND_TO_LOGFIRE,
     ENV_XAI_API_KEY,
 )
-from ocr_pony.document import load_document
 from ocr_pony.errors import OcrPonyError
-from ocr_pony.extract import extract
-from ocr_pony.obs import (
-    configure_observability,
-    instrument_observability,
-    shutdown_observability,
-)
-from ocr_pony.schema import load_schema
 
 _HELP_EPILOG = f"""\
 \b
@@ -73,7 +69,23 @@ def sibling_json_path(file_path: Path) -> Path:
 
 
 def run(schema_path: Path, file_path: Path, *, verbose: bool = False) -> int:
-    """Execute extraction; write sibling JSON + stdout JSON. Return exit code."""
+    """Execute extraction; write sibling JSON + stdout JSON. Return exit code.
+
+    Heavy imports (logfire, extract, document, schema, obs) happen here only —
+    not at module import — so cold CLI paths stay light (V4).
+    """
+    # V4: defer heavy deps to OCR run path (after flag parse).
+    import logfire
+
+    from ocr_pony.document import load_document
+    from ocr_pony.extract import extract
+    from ocr_pony.obs import (
+        configure_observability,
+        instrument_observability,
+        shutdown_observability,
+    )
+    from ocr_pony.schema import load_schema
+
     configure_observability(verbose=verbose)
     instrument_observability()
     try:

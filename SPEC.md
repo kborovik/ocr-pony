@@ -82,7 +82,7 @@ T33|x|tests: default stdout has detailed progress + trailing schema-valid JSON; 
 T34|x|obs/cli: progress console always on (not gated by `--verbose`); `--verbose` ? extra debug only|V11,V7,V4
 T35|x|model wait heartbeats during extract (fill silent wait gap) + log token usage/cost_usd after model return|V7,V11,V3
 T37|x|red test: `--help`/`--version`/bare leave `pydantic_ai` + `logfire` unloaded|V4,V10
-T38|.|cli: defer import extract/document/schema/obs/logfire to OCR run path only|V4,V11,V3
+T38|x|cli: defer import extract/document/schema/obs/logfire to OCR run path only|V4,V11,V3
 T39|.|green: cold-path asserts + existing help/version suite|V4,V10
 
 ## §B BUGS
